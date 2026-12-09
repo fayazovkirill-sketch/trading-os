@@ -247,6 +247,42 @@ input,select,textarea,button{min-height:44px}
   .trade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+
+/* v80 — compact layout, readable values, no horizontal collisions */
+.field,.kpi,.metric,.trade-head,.trade-grid,.riskbox{min-width:0}
+.kpi b{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.trade-head{flex-wrap:wrap;align-items:flex-start}
+.trade-title{min-width:0;overflow-wrap:anywhere}
+.trade-grid>div,.riskbox>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:560px){
+ .app{padding-left:8px;padding-right:8px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .kpi{padding:6px 8px}
+ .kpi span{font-size:9px;white-space:normal;line-height:1.2}
+ .kpi b{font-size:12px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+ .row,.row.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .field{min-width:0}
+ input,select,textarea{min-width:0;max-width:100%;font-size:14px}
+ .price-field input{font-size:17px}
+ .contract-field>input{font-size:19px}
+ .section-title h2{font-size:15px}
+ .section-title small{font-size:9px;text-align:right}
+ .card{padding:8px;margin-bottom:6px}
+ .riskbox{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .metric{padding:5px}
+ .metric span{font-size:8px;white-space:normal;overflow-wrap:anywhere}
+ .metric b{font-size:10px;overflow-wrap:anywhere}
+ .chips{gap:4px}
+ .chips button{font-size:10px;padding:5px 7px;min-width:0}
+ .bottomnav button{font-size:9px}
+}
+@media(max-width:360px){
+ .row,.row.three{grid-template-columns:1fr}
+ .riskbox{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .trade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .actions .wide{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -274,7 +310,7 @@ input,select,textarea,button{min-height:44px}
       <button data-value="Backtest">Backtest</button>
     </div>
     <div id="backtestDate" class="row hidden" style="margin-top:10px">
-      <div class="field"><label>Дата, дд.мм.гг</label><input id="tradeDate" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="16.07.26"></div>
+      <div class="field"><label>Дата, дд.мм.гг</label><input id="tradeDate" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="16.07.2026"></div>
       <div class="field"><label>Время, чч:мм</label><input id="tradeTime" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="12:30"></div>
     </div>
   </div>
@@ -1114,7 +1150,7 @@ function updateHeader(){
  const mode=activeRiskMode(),account=accountForMode(mode);
  $('#kBalance').textContent=money(account.balance);
  $('#kRisk').textContent=money(account.balance*account.riskPct/100);
- $('#kDay').textContent=money(dayRemaining(key))+' / '+money(dayLimit(key));
+ $('#kDay').textContent=money(dayRemaining(key,mode))+' / '+money(dayLimit(key,mode));
  $('#kOpen').textContent=openTrades().length;
 }
 function setTheme(t){state.theme=t;document.documentElement.dataset.theme=t==='dark'?'dark':'';save()}
@@ -1559,19 +1595,20 @@ function initialStopDirectionMessage(avg,stop,prices=currentEntryPrices()){
 function validBacktestDateTime(){
  if(form.mode!=='Backtest')return true;
  const date=$('#tradeDate').value.trim(),time=$('#tradeTime').value.trim();
- const dateOk=/^\d{2}\.\d{2}\.(\d{2}|\d{4})$/.test(date);
- const timeOk=/^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+ const dateOk=/^\\d{2}\\.\\d{2}\\.(\\d{2}|\\d{4})$/.test(date)&&!!parseBacktestDateKey(date);
+ const timeOk=/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time);
  if(!dateOk||!timeOk){
-  alert('Для бэктеста укажи дату в формате ДД.ММ.ГГ и время ЧЧ:ММ.');
+  alert('Для бэктеста укажи корректную дату ДД.ММ.ГГ или ДД.ММ.ГГГГ и время ЧЧ:ММ.');
   return false
  }
  return true
 }
 function maskBacktestDate(value){
- const digits=String(value||'').replace(/\D/g,'').slice(0,6);
+ const digits=String(value||'').replace(/\\D/g,'').slice(0,8);
  if(digits.length<=2)return digits;
  if(digits.length<=4)return `${digits.slice(0,2)}.${digits.slice(2)}`;
- return `${digits.slice(0,2)}.${digits.slice(2,4)}.${digits.slice(4)}`
+ if(digits.length<=6)return `${digits.slice(0,2)}.${digits.slice(2,4)}.${digits.slice(4)}`;
+ return `${digits.slice(0,2)}.${digits.slice(2,4)}.${digits.slice(4,8)}`
 }
 function maskBacktestTime(value){
  const digits=String(value||'').replace(/\D/g,'').slice(0,4);
@@ -2764,7 +2801,7 @@ function showDetails(id){
  $('#mDeleteTrade').onclick=()=>deleteTrade(t.id)
 }
 
-const APP_VERSION='79';
+const APP_VERSION='80';
 const STORAGE_KEY='tradingOS_v3';
 function fileStamp(){
  const d=new Date();
@@ -3146,6 +3183,8 @@ $('#clearJournal').onclick=()=>{
 $('#resetAll').onclick=()=>{if(confirm('Удалить все локальные данные?')){localStorage.removeItem('tradingOS_v3');location.reload()}}
 
 applyBacktestDateTimeMasks();
+$('#modeSeg button').forEach(b=>b.classList.toggle('active',b.dataset.value===form.mode));
+$('#backtestDate').classList.toggle('hidden',form.mode!=='Backtest');
 setTheme(state.theme||'light');
 $('#volume1').value='0.01';$('#volume2').value='0.01';$('#volume3').value='0.01';
 $('#volumeRange1').value='0.01';$('#volumeRange2').value='0.01';$('#volumeRange3').value='0.01';
