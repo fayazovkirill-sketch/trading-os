@@ -72,7 +72,7 @@ textarea{min-height:70px;resize:vertical}
 .trade-title{font-size:16px;font-weight:850}.badge{font-size:10px;border-radius:999px;padding:5px 8px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
 .trade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.actions .wide{grid-column:1/-1}
-.bottomnav{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:0;width:min(520px,100%);display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--card) 95%,transparent);border-top:1px solid var(--line);padding:7px 8px calc(7px + env(safe-area-inset-bottom));backdrop-filter:blur(16px)}
+.bottomnav{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:0;width:min(520px,100%);display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--card) 95%,transparent);border-top:1px solid var(--line);padding:7px 8px calc(7px + env(safe-area-inset-bottom));backdrop-filter:blur(16px)}
 .bottomnav button{border:0;background:transparent;color:var(--muted);padding:6px 2px;font-size:10px;font-weight:750}
 .bottomnav button b{display:block;font-size:18px;line-height:1.1;margin-bottom:2px}
 .bottomnav button.active{color:var(--accent)}
@@ -168,6 +168,19 @@ input,select,textarea,button{min-height:44px}
 }
 
 
+.entry-guard-overlay{position:fixed;inset:0;z-index:200;background:rgba(2,6,23,.76);display:flex;align-items:center;justify-content:center;padding:12px}
+.entry-guard-sheet{width:min(500px,100%);max-height:94vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:17px;box-shadow:0 18px 70px rgba(0,0,0,.35)}
+.entry-guard-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:15px}.entry-guard-head span{font-size:10px;color:var(--muted)}
+.entry-guard-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:13px;background:var(--bg);margin-bottom:14px}
+.entry-guard-summary div{min-width:0}.entry-guard-summary small{display:block;color:var(--muted);font-size:10px}.entry-guard-summary b{display:block;font-size:13px;overflow-wrap:anywhere}
+.entry-guard-summary .risk{grid-column:1/-1;border-top:1px solid var(--line);padding-top:7px}.entry-guard-summary .risk b{font-size:18px}
+.entry-guard-sheet section{margin:12px 0}.entry-guard-sheet h3{font-size:13px;margin:0 0 7px}.entry-guard-sheet section p{font-size:10px;color:var(--muted);margin:0 0 7px}
+.entry-guard-choices,.entry-guard-emotions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.entry-guard-sheet [data-system],.entry-guard-sheet [data-emotion]{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:9px 7px;font-size:12px;font-weight:750}
+.entry-guard-sheet [data-system].active,.entry-guard-sheet [data-emotion].active{border-color:var(--accent);background:var(--accent2);color:var(--accent)}
+.entry-guard-sheet #entryGuardContinue{margin-top:8px}.entry-guard-sheet #entryGuardContinue:disabled{opacity:.45}
+.lockout-sheet{text-align:center;padding:28px 18px}.lockout-message{font-size:clamp(28px,8vw,42px);font-weight:950;line-height:1.08;color:var(--bad)}.secondary-message{font-size:clamp(19px,5vw,27px);margin-top:12px;color:var(--text)}.lockout-time{font-size:clamp(40px,12vw,58px);font-weight:950;margin:22px 0 8px;font-variant-numeric:tabular-nums}.lockout-sheet p{font-size:12px;color:var(--muted)}
+@media(max-width:560px){.bottomnav{grid-template-columns:repeat(5,1fr)}.entry-guard-sheet{padding:13px}.entry-guard-sheet [data-system],.entry-guard-sheet [data-emotion]{min-height:38px;padding:7px 5px;font-size:11px}}
 /* v25 — compact mobile */
 @media (max-width:560px){
   :root{--radius:12px;--shadow:0 3px 12px rgba(15,23,42,.06)}
@@ -284,8 +297,8 @@ input,select,textarea,button{min-height:44px}
   <div class="card">
     <div class="field"><label>Стратегия</label>
       <select id="strategy">
-        <option value="В.5">Вульф — В.5</option><option value="В+И">Вульф — В+И</option><option value="ВС">Вульф — ВС</option>
-        <option value="ВвД">Вульф в диапазоне — ВвД</option><option value="Диапазон">Диапазон</option><option value="К-3">К-3</option>
+        <option value="Вульф">Вульф</option>
+        <option value="ВвД">Вульф в диапазоне</option><option value="Диапазон">Диапазон</option><option value="К-3">К-3</option>
         <option value="Импульс">Импульс</option><option value="По сетке">По сетке</option><option value="Стата">Стата</option><option value="Слабый">Слабый</option><option value="БАБУЛЯ">БАБУЛЯ</option>
       </select>
     </div>
@@ -293,7 +306,10 @@ input,select,textarea,button{min-height:44px}
     <div id="babulyaPointWrap" class="field hidden"><label id="babulyaPointLabel">Точка входа · схема</label><select id="babulyaPoint"></select></div>
     <div id="babulyaLevelWrap" class="field hidden"><label id="babulyaLevelLabel">Уровень точки</label><select id="babulyaLevel"></select><input id="babulyaLevelOther" class="hidden" style="margin-top:7px" inputmode="text" placeholder="свой уровень, напр. 36% AB"></div>
     <div id="gridLevelWrap" class="field hidden"><label>Уровень присоединения</label><select id="gridLevel"><option value="1.6">1.6</option><option value="2.6">2.6</option><option value="3.6">3.6</option></select></div>
-    <div class="field"><label>Способ входа</label><div class="chips" id="entryMethods"></div></div>
+    <div class="field" id="entryMethodField"><label>Способ входа</label><div class="chips" id="entryMethods"></div></div>
+    <div class="field hidden" id="babulyaWolfVariantWrap"><label>Вариант входа Вульф</label><select id="babulyaWolfVariant"><option>К-3</option><option>Импульс</option><option>Шлёп</option></select></div>
+    <div class="field hidden" id="wolfEntryOptions"><label>Дополнительные условия входа</label><label><input type="checkbox" id="wolfSweepZone"> Свит-зона</label><div class="mini-note" id="wolfPoint5Note">Если галочка не установлена, вход учитывается от точки 5.</div><div class="hidden" id="wolfShlepOptions" style="margin-top:10px"><label><input type="checkbox" id="wolfShlepVolume"> Объём</label><label><input type="checkbox" id="wolfShlepLimit"> Лимитка</label><label><input type="checkbox" id="wolfShlepSearch"> Серчи</label></div></div>
+    <div class="field hidden" id="babulyaRangeModeWrap"><label>Вариант входа через диапазон</label><select id="babulyaRangeMode"></select><div class="mini-note">SP для Long / AP для Short. Остальные варианты повторяют правила стратегии «Диапазон».</div></div>
     <div class="field hidden" id="reentryWrap"><label>Перезаход</label><div class="row"><select id="isReentry"><option value="Нет">Нет</option><option value="Да">Да</option></select><input id="prevTradeId" placeholder="ID предыдущей"></div></div>
   </div>
 
@@ -413,7 +429,14 @@ input,select,textarea,button{min-height:44px}
     <div class="seg" id="doneSeg"><button class="active" data-done="pending">Нужно завершить</button><button data-done="history">История</button></div>
   </div>
   <div id="pendingList"></div>
+  <div class="card hidden" id="historyFilters"><div class="row"><div class="field"><label>Дата</label><input id="historyDateFilter" placeholder="ДД.ММ.ГГ"></div><div class="field"><label>Инструмент</label><input id="historyInstrumentFilter" placeholder="SILVER, GOLD..."></div></div></div>
   <div id="historyList" class="hidden"></div>
+  <div class="card" id="blockedAttemptsCard"><h3>История заблокированных попыток</h3><div id="blockedAttemptsList" class="mini-note">Заблокированных попыток пока нет.</div></div>
+</section>
+
+<section class="screen" data-screen="stats">
+ <div class="section-title"><h2>Статистика</h2><small>эмоции и дисциплина</small></div>
+ <div id="entryPsychStats"></div>
 </section>
 
 <section class="screen" data-screen="settings">
@@ -503,6 +526,7 @@ localStorage сейчас / Google Sheets позже</div>
   <button class="active" data-nav="new"><b>＋</b>Новая</button>
   <button data-nav="open"><b>◉</b>Журнал</button>
   <button data-nav="done"><b>✓</b>Завершённые</button>
+  <button data-nav="stats"><b>▤</b>Статистика</button>
   <button data-nav="settings"><b>⚙</b>Настройки</button>
 </nav>
 
@@ -532,7 +556,7 @@ const nowIso=()=>new Date().toISOString();
 const uid=()=> 'TR-'+new Date().toISOString().slice(2,10).replaceAll('-','')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
 
 const MOSCOW_TIME_ZONE='Europe/Moscow';
-const defaults={theme:'light',balance:1000,riskPct:1,dayRiskPct:3,timezone:MOSCOW_TIME_ZONE,mode:'Real',dayStartBalance:1000,dayKey:'',balanceEvents:[],realAccount:null,backtestAccount:null,legacyBalanceEvents:[],trades:[],instrumentDrafts:{},lastSavedAt:'',lastBackupAt:''};
+const defaults={theme:'light',balance:1000,riskPct:1,dayRiskPct:3,timezone:MOSCOW_TIME_ZONE,mode:'Real',dayStartBalance:1000,dayKey:'',balanceEvents:[],realAccount:null,backtestAccount:null,legacyBalanceEvents:[],trades:[],blockedTradeAttempts:[],emotionalLockUntil:null,instrumentDrafts:{},lastSavedAt:'',lastBackupAt:''};
 function cloneDefaults(){return JSON.parse(JSON.stringify(defaults))}
 function loadState(){
  const raw=localStorage.getItem('tradingOS_v3');
@@ -673,7 +697,7 @@ if((state.schemaVersion||0)<43){
  state.schemaVersion=43;
  localStorage.setItem('tradingOS_v3',JSON.stringify(state));
 }
-let form={mode:state.mode||'Real',direction:'Long',method:'СЕРЧ',methods:['СЕРЧ'],targets:[],doneView:'pending'};
+let form={mode:state.mode||'Real',direction:'Long',method:'СЕРЧ',methods:['СЕРЧ'],targets:[],doneView:'pending',babulyaRangeMode:'SP',wolfEntryVariant:'К-3',wolfSweepZone:false,wolfShlepOptions:[]};
 const ENTRY_CHECKLIST_VERSION=1;
 const ENTRY_CHECKLIST_ITEMS=[
  {code:'rr_1_3',label:'R:R ≥ 1:3'},
@@ -809,10 +833,12 @@ function saveInstrumentDraft(instrument){
   subtype:$('#subtypeWrap').classList.contains('hidden')?'':$('#subtype').value,
   gridLevel:$('#gridLevel').value,
   methods:[...form.methods],
+  wolfEntryVariant:$('#strategy').value==='Вульф'?$('#subtype').value:($('#strategy').value==='БАБУЛЯ'&&form.methods.includes('Вульф')?$('#babulyaWolfVariant').value:''),wolfSweepZone:$('#wolfSweepZone')?.checked===true,wolfShlepOptions:['Объём','Лимитка','Серчи'].filter((label,i)=>[$('#wolfShlepVolume')?.checked,$('#wolfShlepLimit')?.checked,$('#wolfShlepSearch')?.checked][i]),
   tfSetup:$('#tfSetup').value,
   tfEntry:$('#tfEntry').value,
   entryCount:$('#entryCount').value,
   babulyaPoint:$('#babulyaPoint').value,
+  babulyaRangeMode:$('#babulyaRangeMode').value,babulyaWolfVariant:$('#babulyaWolfVariant').value,
   babulyaLevel:$('#babulyaLevel').value,
   babulyaLevelOther:$('#babulyaLevelOther').value,
   entryLevel1:$('#entryLevel1').value,
@@ -841,8 +867,8 @@ function loadInstrumentDraft(instrument){
  const d=(state.instrumentDrafts||{})[instrument];
  if(!d){
   form.direction='Long';
-  form.methods=['СЕРЧ'];
-  $('#strategy').value='В.5';
+  form.methods=['К-3'];form.wolfEntryVariant='К-3';form.wolfSweepZone=false;form.wolfShlepOptions=[];
+  $('#strategy').value='Вульф';
   renderStrategy();
   $('#tfSetup').value='M15';$('#tfEntry').value='M5';
   $('#entryPrice1').value='';$('#entryPrice2').value='';$('#entryPrice3').value='';$('#initialStop').value='';$('#initialStopLevel').value='Ручной';
@@ -857,17 +883,23 @@ function loadInstrumentDraft(instrument){
   return
  }
  form.direction=d.direction||'Long';
+ form.wolfEntryVariant=d.wolfEntryVariant||d.subtype||'К-3';form.wolfSweepZone=d.wolfSweepZone===true;form.wolfShlepOptions=Array.isArray(d.wolfShlepOptions)?[...d.wolfShlepOptions]:[];
  form.methods=Array.isArray(d.methods)&&d.methods.length?[...d.methods]:['СЕРЧ'];
 
  $('#strategy').value=rules[d.strategy]?d.strategy:'В.5';
  renderStrategy();
- if(d.subtype&&[...$('#subtype').options].some(o=>o.value===d.subtype)){
+ if(d.babulyaRangeMode&&$('#babulyaRangeMode')){$('#babulyaRangeMode').value=d.babulyaRangeMode;form.babulyaRangeMode=d.babulyaRangeMode;renderStrategy()}
+ if($('#strategy').value==='БАБУЛЯ'&&d.babulyaWolfVariant){$('#babulyaWolfVariant').value=d.babulyaWolfVariant;form.wolfEntryVariant=d.babulyaWolfVariant;}
+ if($('#strategy').value==='Вульф'){
+  const variant=d.wolfEntryVariant||d.subtype||'К-3';if([...$('#subtype').options].some(o=>o.value===variant))$('#subtype').value=variant;
+  form.wolfEntryVariant=variant;form.methods=[variant==='К-3'?'К-3':variant==='Импульс'?'И':'Шлёп'];renderStrategy();
+ }else if(d.subtype&&[...$('#subtype').options].some(o=>o.value===d.subtype)){
   $('#subtype').value=d.subtype;
   renderStrategy();
  }
  if(d.gridLevel&&['1.6','2.6','3.6'].includes(d.gridLevel))$('#gridLevel').value=d.gridLevel;
- form.methods=(Array.isArray(d.methods)?d.methods:form.methods).filter(x=>(rules[$('#strategy').value].methods||[]).includes(x)||($('#strategy').value==='Слабый'&&$('#subtype').value==='от Т5'&&x==='К-3'));
- if(!form.methods.length)form.methods=[rules[$('#strategy').value].methods[0]];
+ if($('#strategy').value!=='Вульф')form.methods=(Array.isArray(d.methods)?d.methods:form.methods).filter(x=>(rules[$('#strategy').value].methods||[]).includes(x)||($('#strategy').value==='Слабый'&&$('#subtype').value==='от Т5'&&x==='К-3'));
+ if($('#strategy').value!=='Вульф'&&!form.methods.length)form.methods=[rules[$('#strategy').value].methods[0]];
  renderStrategy();
  $('#tfSetup').value=d.tfSetup||'M15';$('#tfEntry').value=d.tfEntry||'M5';
  const savedEntryCount=String(d.entryCount||'1');
@@ -903,6 +935,7 @@ function formatCurrentPriceInput(el){
 }
 
 const rules={
+ 'Вульф':{subtypes:['К-3','Импульс','Шлёп'],methods:['К-3'],groups:{wolf:['Т4','Т6'],k3:['1.6','2.4','2.6'],i:['1.2','1.6','2.0','2.4','2.6','3.6','4.23']}},
  'В.5':{methods:['СЕРЧ','Лимитка','И'],groups:{wolf:['Т4','Т6'],i:['1.2','1.6','2.0','2.4','2.6','3.6','4.23']}},
  'В+И':{methods:['И'],groups:{i:['1.2','1.6','2.0','2.4','2.6','3.6','4.23']}},
  'ВС':{methods:['И'],groups:{i:['1.2','1.6','2.0','2.4','2.6','3.6','4.23']}},
@@ -913,15 +946,15 @@ const rules={
  'По сетке':{subtypes:['И','ВТ5','В+И'],methods:['И','СЕРЧ','Лимитка'],groups:{grid:['2.6','3.6','4.23']}},
  'Стата':{subtypes:['1.6-50-2.6','1.2-50-2.6','1.6-100-2.6'],methods:['И','К-3'],groups:{stata:['2.6']}},
  'Слабый':{subtypes:['от Т4','от Т5'],methods:['И'],groups:{i:['1.2','1.6','2.0','2.4','2.6','3.6','4.23']}},
- 'БАБУЛЯ':{subtypes:['4.1','4.2','3.1','3.2','Разворот'],methods:['И','В','В+И'],groups:{i:['1.2','1.6','2.0','2.4','2.6','3.6','4.23']}}
+ 'БАБУЛЯ':{subtypes:['4.1','4.2','3.1','3.2','Разворот'],methods:['И','Вульф','К-3','Диапазон'],groups:{i:['1.2','1.6','2.0','2.4','2.6','3.6','4.23']}}
 };
 // --- Бабуля (ABCD). Точки входа и цели схемы по подтипам. Проценты - подсказка, приложение их не проверяет.
 const babulyaSpec={
- '4.1':{points:[{point:'т.С',hint:'38-68% AB',levels:['38','50','61','68']},{point:'т.Д',hint:'1.13-1.6 AB = 78% XA',levels:['78 XA','1.13 AB','1.2 AB','1.27 AB','1.6 AB']}],targets:['т.Д','трендовая AC','т.С','1.27 XA','1.61 XA'],byPoint:{'т.С':['т.Д (78 XA)','1.27 XA','1.61 XA'],'т.Д':['трендовая AC','т.С']}},
- '4.2':{points:[{point:'т.С',hint:'38-86% AB',levels:['38','50','61','68','78','86']},{point:'т.Д',hint:'1.6-2.6 AB = 88.6% XA',levels:['88 XA','1.6 AB','2.0 AB','2.6 AB']}],targets:['т.Д','трендовая AC','т.С','1.2 XA','1.6 XA'],byPoint:{'т.С':['т.Д (88.6 XA)','1.2 XA','1.6 XA'],'т.Д':['трендовая AC','т.С']}},
- '3.1':{points:[{point:'т.С',hint:'район 23% AB',levels:['23','38']},{point:'т.Д',hint:'78% XA / 127% AB',levels:['78 XA','1.2 AB','1.27 AB']}],targets:['т.Д','трендовая AC','т.С'],byPoint:{'т.С':['т.Д (78 XA / 127 AB)'],'т.Д':['трендовая AC','т.С']}},
- '3.2':{points:[{point:'т.С',hint:'38-78% AB',levels:['38','50','61','78']},{point:'т.Д',hint:'1.6 XA',levels:['1.6 XA']}],targets:['т.Д','трендовая AC','т.С'],byPoint:{'т.С':['т.Д (1.6 XA)'],'т.Д':['трендовая AC','т.С']}},
- 'Разворот':{points:[{point:'т.В',hint:'1.13-1.6 XA',levels:['1.13 XA','1.27 XA','1.41 XA','1.6 XA']},{point:'т.С',hint:'1.6-2.4 AB',levels:['1.6 AB','2.0 AB','2.4 AB']},{point:'т.Д',hint:'1.1 / 50% BC',levels:['1.1 BC','50% BC']}],targets:['т.С','т.В','1.2 BC','1.6 BC'],byPoint:{'т.В':['т.С 1.6 AB','т.С 2.0 AB','т.С 2.4 AB'],'т.С':['BC 50%','т.Д (AC ∥ BD)'],'т.Д':['т.В','1.2 BC','1.6 BC']}}
+ '4.1':{bHint:'т.В = 0.61 XA',points:[{point:'т.С',hint:'38-68% AB',levels:['38','50','61','68']},{point:'т.Д',hint:'1.13-1.6 AB = 78% XA',levels:['78 XA','1.13 AB','1.2 AB','1.27 AB','1.6 AB']}],targets:['т.Д','трендовая AC','т.С','1.27 XA','1.61 XA'],byPoint:{'т.С':['т.Д (78 XA = 1.13–1.6 AB)'],'т.Д':['трендовая AC','т.С','1.27 XA','1.6 XA']}},
+ '4.2':{bHint:'т.В = 0.2–0.5 XA',points:[{point:'т.С',hint:'38-86% AB',levels:['38','50','61','68','78','86']},{point:'т.Д',hint:'1.6-2.6 AB = 88.6% XA',levels:['88 XA','1.6 AB','2.0 AB','2.6 AB']}],targets:['т.Д','трендовая AC','т.С','1.2 XA','1.6 XA'],byPoint:{'т.С':['т.Д (88.6 XA = 1.6–2.6 AB)'],'т.Д':['трендовая AC','т.С','1.2 XA','1.6 XA']}},
+ '3.1':{bHint:'т.В = 0.61 XA',points:[{point:'т.С',hint:'т.С = 0.23% AB',levels:['23','38']},{point:'т.Д',hint:'78% XA / 127% AB',levels:['78 XA','1.2 AB','1.27 AB']}],targets:['т.Д','трендовая AC','т.С'],byPoint:{'т.С':['т.Д (78 XA = 127 AB)'],'т.Д':['трендовая AC','т.С']}},
+ '3.2':{bHint:'т.В = 0.38–0.50 XA',points:[{point:'т.С',hint:'38-78% AB',levels:['38','50','61','78']},{point:'т.Д',hint:'1.6 XA',levels:['1.6 XA']}],targets:['т.Д','трендовая AC','т.С'],byPoint:{'т.С':['т.Д (1.6 XA)'],'т.Д':['трендовая AC','т.С']}},
+ 'Разворот':{bHint:'т.В = 1.13–1.6 XA',points:[{point:'т.В',hint:'1.13-1.6 XA',levels:['1.13 XA','1.27 XA','1.41 XA','1.6 XA']},{point:'т.С',hint:'1.6-2.4 AB',levels:['1.6 AB','2.0 AB','2.4 AB']},{point:'т.Д',hint:'1.1 / 50% BC',levels:['1.1 BC','50% BC']}],targets:['т.С','т.В','1.2 BC','1.6 BC'],byPoint:{'т.В':['1.6 AB','2 AB','2.4 AB'],'т.С':['т.Д = параллель BD'],'т.Д':['1.2 BC','1.6 BC']}}
 };
 function babulyaOptions(sub){
  const out=[];
@@ -1098,6 +1131,7 @@ function nav(to){
  $$('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.nav===to));
  if(to==='open')renderOpen();
  if(to==='done')renderDone();
+ if(to==='stats')renderEntryPsychStats();
  if(to==='settings')renderSettings();
  window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -1110,10 +1144,12 @@ function renderStaticChips(){}
 function syncMethodString(){
  form.method=form.methods.join(' + ');
 }
-function isImpulseEntry(){return form.methods.includes('И')}
-function isWolfStrategy(s=$('#strategy').value){return ['В.5','В+И','ВС','ВвД'].includes(s)}
+function isImpulseEntry(){return form.methods.includes('И')||(['Вульф','БАБУЛЯ'].includes($('#strategy').value)&&($('#strategy').value==='Вульф'?$('#subtype').value:$('#babulyaWolfVariant').value)==='Импульс'&&($('#strategy').value!=='БАБУЛЯ'||form.methods.includes('Вульф')))}
+function isWolfStrategy(s=$('#strategy').value){return ['Вульф','В.5','В+И','ВС','ВвД'].includes(s)}
 function isQuickDoubleEntry(){return form.methods.includes('СЕРЧ')&&form.methods.includes('Лимитка')}
-function isRangeGridEntry(){return $('#strategy').value==='Диапазон'&&form.methods.includes('По сетке')}
+function isBabulyaRangeEntry(){return isBabulya()&&form.methods.includes('Диапазон')}
+function babulyaRangeMode(){return isBabulyaRangeEntry()?($('#babulyaRangeMode').value||form.babulyaRangeMode||'SP'):''}
+function isRangeGridEntry(){return ($('#strategy').value==='Диапазон'&&form.methods.includes('По сетке'))||(isBabulyaRangeEntry()&&babulyaRangeMode()==='По сетке')}
 function setSelectOptions(select,values,preferred){
  const old=select.value;
  select.replaceChildren(...values.map(v=>new Option(v,v)));
@@ -1151,8 +1187,8 @@ function renderEntrySelectors(){
    setSelectOptions(select,available,preferred);
    used.add(select.value);
   });
- }else if(isBabulya()&&!form.methods.includes('И')){
-  const wolf=['СЕРЧ','Лимитка'];
+ }else if(isBabulya()&&(form.methods.includes('В')||form.methods.includes('В+И')||(form.methods.includes('Вульф')&&$('#babulyaWolfVariant').value==='Шлёп'))){
+  const wolf=form.methods.includes('Вульф')?['Объём','Лимитка','Серчи']:['СЕРЧ','Лимитка'];
   if(form.methods.includes('В+И')){
    l1.textContent='Исполнение';l2.textContent='Уровень входа · И';l3.textContent='Уровень / способ';
    setSelectOptions(e1,wolf,wolf.includes(e1.value)?e1.value:'СЕРЧ');
@@ -1163,12 +1199,16 @@ function renderEntrySelectors(){
    setSelectOptions(e2,wolf,wolf.includes(e2.value)?e2.value:'Лимитка');
   }
   setSelectOptions(e3,['Ручной'],'Ручной');
+ }else if(isBabulyaRangeEntry()&&babulyaRangeMode()==='И'){
+  l1.textContent='Уровень входа';l2.textContent='Уровень входа';l3.textContent='Уровень входа';setSelectOptions(e1,['50','23','-15','Ручной'],'50');setSelectOptions(e2,['23','50','-15','Ручной'],'23');setSelectOptions(e3,['-15','23','50','Ручной'],'-15');
+ }else if(isBabulyaRangeEntry()&&babulyaRangeMode()==='К-3'){
+  l1.textContent='Уровень входа';l2.textContent='Уровень входа';l3.textContent='Уровень входа';setSelectOptions(e1,['23','38','Ручной'],'23');setSelectOptions(e2,['38','23','Ручной'],'38');setSelectOptions(e3,['Ручной'],'Ручной');
  }else if(isImpulseEntry()){
   l1.textContent='Уровень входа';l2.textContent='Уровень входа';l3.textContent='Уровень входа';
  setSelectOptions(e1,['50','23','-15','Ручной'],'50');
  setSelectOptions(e2,['23','50','-15','Ручной'],'23');
   setSelectOptions(e3,['-15','23','50','Ручной'],'-15');
- }else if(form.methods.includes('К-3')){
+ }else if(form.methods.includes('К-3')||(isBabulya()&&form.methods.includes('Вульф')&&$('#babulyaWolfVariant').value==='К-3')){
   l1.textContent='Уровень входа';l2.textContent='Уровень входа';
   setSelectOptions(e1,['23','38','Ручной'],'23');
   setSelectOptions(e2,['38','23','Ручной'],'38');
@@ -1212,12 +1252,15 @@ function toggleMethod(method,available){
 function renderStrategy(){
  const s=$('#strategy').value,r=rules[s];
  const sw=$('#subtypeWrap'),sel=$('#subtype');
+ const rangeWrap=$('#babulyaRangeModeWrap'),rangeSelect=$('#babulyaRangeMode');
+ if(rangeWrap&&rangeSelect){const show=isBabulya()&&form.methods.includes('Диапазон');rangeWrap.classList.toggle('hidden',!show);if(show){const old=rangeSelect.value||form.babulyaRangeMode||'SP';const values=form.direction==='Short'?['AP','По сетке','И','К-3']:['SP','По сетке','И','К-3'];setSelectOptions(rangeSelect,values,values.includes(old)?old:values[0]);form.babulyaRangeMode=rangeSelect.value}}
  const gw=$('#gridLevelWrap');
  if(r.subtypes){
   sw.classList.remove('hidden');
   const old=sel.value;
   sel.replaceChildren(...r.subtypes.map(v=>new Option(v,v)));
   if(r.subtypes.includes(old))sel.value=old;
+  if(s==='Вульф'){$('#subtypeWrap').querySelector('label').textContent='Вариант входа';sel.disabled=false;}
  }else sw.classList.add('hidden');
  // Диапазон: подтип жёстко следует за направлением. Long -> Накопление, Short -> Распределение.
  sel.disabled=false;
@@ -1228,6 +1271,18 @@ function renderStrategy(){
  gw.classList.toggle('hidden',s!=='По сетке');
 
  let methods=[...r.methods];
+ if(s==='Вульф'){
+  const variant=sel.value||form.wolfEntryVariant||'К-3';form.wolfEntryVariant=variant;
+  methods=variant==='К-3'?['К-3']:variant==='Импульс'?['И']:['Шлёп'];form.methods=[...methods];
+ }
+ const babWolf=s==='БАБУЛЯ'&&form.methods.includes('Вульф');
+ $('#babulyaWolfVariantWrap').classList.toggle('hidden',!babWolf);
+ $('#entryMethodField').classList.toggle('hidden',s==='Вульф');
+ $('#wolfEntryOptions').classList.toggle('hidden',!(s==='Вульф'||babWolf));
+ const wolfVariant=s==='Вульф'?sel.value:$('#babulyaWolfVariant').value;
+ $('#wolfShlepOptions').classList.toggle('hidden',!((s==='Вульф'||babWolf)&&wolfVariant==='Шлёп'));
+ if(s==='Вульф'||babWolf){$('#wolfSweepZone').checked=form.wolfSweepZone===true;$('#wolfShlepVolume').checked=(form.wolfShlepOptions||[]).includes('Объём');$('#wolfShlepLimit').checked=(form.wolfShlepOptions||[]).includes('Лимитка');$('#wolfShlepSearch').checked=(form.wolfShlepOptions||[]).includes('Серчи');}
+
  if(s==='Диапазон')methods=methods.map(m=>m==='SP'||m==='AP'?(form.direction==='Short'?'AP':'SP'):m);
  if(s==='Слабый' && sel.value==='от Т5')methods=['И','К-3'];
  if(s==='По сетке')methods=sel.value==='ВТ5'?['СЕРЧ','Лимитка']:['И'];
@@ -1245,7 +1300,7 @@ function renderStrategy(){
 
  const entryCount=$('#entryCount');
  const rangeGrid=isRangeGridEntry();
- const twoAllowed=isImpulseEntry()||isQuickDoubleEntry()||isBabulya();
+ const twoAllowed=isImpulseEntry()||isQuickDoubleEntry()||isBabulya()||isBabulyaRangeEntry()||((s==='Вульф'?sel.value:s==='БАБУЛЯ'&&babWolf?$('#babulyaWolfVariant').value:'')==='Шлёп');
  entryCount.querySelector('option[value="3"]').hidden=!rangeGrid;
  entryCount.querySelector('option[value="3"]').disabled=!rangeGrid;
  entryCount.disabled=rangeGrid||(!twoAllowed&&!rangeGrid);
@@ -1264,9 +1319,15 @@ function renderStrategy(){
 }else if(isBabulya()){
   const sub=$('#subtype').value||'4.1';
   const spec=babulyaSubtype(sub);
-  hint.innerHTML='<b>БАБУЛЯ '+sub+':</b> точки схемы — '+spec.points.map(e=>e.point+' ('+e.hint+')').join(' · ')+'.<br>Цели схемы: '+spec.targets.join(' → ')+'.<br>Точка схемы выбирается сверху. Уровни входов — по способу входа: И → 50 / 23 / -15, В → СЕРЧ / Лимитка, В+И → СЕРЧ / Лимитка + И. Входов может быть 1 или 2.';
+  const babWolf=form.methods.includes('Вульф'),variant=$('#babulyaWolfVariant').value;
+  const wolfHint=babWolf?(variant==='Шлёп'?' Вульф / Шлёп: отметь Объём, Лимитка и/или Серчи.':` Вульф / ${variant}: общие цели Т4 и Т6.`)+' '+($('#wolfSweepZone').checked?'Вход со Свит-зоной.':'Без Свит-зоны — вход от точки 5.'):'';
+  hint.innerHTML='<b>БАБУЛЯ '+sub+':</b> '+(spec.bHint?spec.bHint+'. ':'')+'условия точек — '+spec.points.map(e=>e.point+' ('+e.hint+')').join(' · ')+'.<br>Цели схемы: '+spec.targets.join(' → ')+'.<br>Способы входа: И, Вульф, К-3, Диапазон. Для Вульфа выбери вариант входа выше. '+wolfHint+' Входов может быть 1 или 2.';
  }else if(isImpulseEntry()){
   hint.innerHTML='<b>Вход по И:</b> точки входа только 50 / 23 / -15. Уровень 38 — это стоп, а не точка входа.<br>Риск распределяется автоматически: 40% на дальний и 60% на ближний к стопу вход.';
+ }else if(s==='Вульф'&&sel.value==='Шлёп'){
+  hint.innerHTML='<b>Вход Шлёп:</b> укажи признаки исполнения — Объём, Лимитка и/или Серчи. Если Свит-зона не отмечена, сделка учитывается как вход от точки 5.';
+ }else if(s==='Вульф'){
+  hint.innerHTML='<b>Вход '+sel.value+':</b> общие цели Вульфа — Т4 и Т6. Если Свит-зона не отмечена, сделка учитывается как вход от точки 5.';
  }else{
   hint.textContent='Средняя цена считается взвешенно по объёмам. Для двух входов сумма долей риска должна быть 100%.';
  }
@@ -1283,9 +1344,12 @@ $('#strategy').onchange=()=>{
  calcRisk()
 }
 $('#babulyaPoint').onchange=()=>{$('#babulyaLevel').value='';form.targets=[];renderStrategy();saveInstrumentDraft(activeInstrument)};
+$('#babulyaRangeMode').onchange=()=>{form.babulyaRangeMode=$('#babulyaRangeMode').value;$('#entryCount').value='1';form.targets=[];renderStrategy();saveInstrumentDraft(activeInstrument);calcRisk()};
 $('#babulyaLevel').onchange=()=>{renderBabulyaPoint();saveInstrumentDraft(activeInstrument)};
 $('#babulyaLevelOther').oninput=()=>saveInstrumentDraft(activeInstrument);
-$('#subtype').onchange=()=>{form.targets=[];renderStrategy();saveInstrumentDraft(activeInstrument);calcRisk()}
+$('#subtype').onchange=()=>{form.targets=[];if($('#strategy').value==='Вульф')form.wolfEntryVariant=$('#subtype').value;renderStrategy();saveInstrumentDraft(activeInstrument);calcRisk()}
+$('#babulyaWolfVariant').onchange=()=>{form.wolfEntryVariant=$('#babulyaWolfVariant').value;renderStrategy();saveInstrumentDraft(activeInstrument);calcRisk()};
+['wolfSweepZone','wolfShlepVolume','wolfShlepLimit','wolfShlepSearch'].forEach(id=>$('#'+id).onchange=()=>{form.wolfSweepZone=$('#wolfSweepZone').checked;form.wolfShlepOptions=['Объём','Лимитка','Серчи'].filter((label,i)=>[$('#wolfShlepVolume').checked,$('#wolfShlepLimit').checked,$('#wolfShlepSearch').checked][i]);saveInstrumentDraft(activeInstrument)})
 
 $$('#modeSeg button').forEach(b=>b.onclick=()=>{
  form.mode=b.dataset.value;state.mode=form.mode;save();
@@ -1295,7 +1359,7 @@ $$('#modeSeg button').forEach(b=>b.onclick=()=>{
 });
 $$('.direction button').forEach(b=>b.onclick=()=>{
  form.direction=b.dataset.dir;$$('.direction button').forEach(x=>x.classList.toggle('active',x===b));
- if($('#strategy').value==='Диапазон'){form.targets=[];renderStrategy()}
+ if($('#strategy').value==='Диапазон'||isBabulyaRangeEntry()){form.targets=[];renderStrategy()}
  saveInstrumentDraft(activeInstrument);calcRisk()
 });
 function toggleEntry2(resetShares=true){
@@ -1529,14 +1593,44 @@ function applyBacktestDateTimeMasks(){
  time.addEventListener('input',()=>{time.value=maskBacktestTime(time.value);recalc()});
  time.addEventListener('blur',()=>{time.value=maskBacktestTime(time.value);recalc()})
 }
-$('#saveTrade').onclick=()=>{
-	 const r=calcRisk();if(!r.ok)return alert('Сделка не проходит проверку риска или обязательных полей.');
-	 if(!validBacktestDateTime())return;
-	 if(!entryChecklistReviewed){
-	  $('#entryChecklistPanel').open=true;
-	  $('#entryChecklistPanel').scrollIntoView({behavior:'smooth',block:'center'});
-	  return alert('Проверь ЧЕК-ЛИСТ и нажми «Проверено».')
-	 }
+function commitTradeAfterPrecheck(precheck){
+ const r=calcRisk();
+ if(!r.ok)return alert('Сделка не проходит проверку риска или обязательных полей.');
+ const startStop=num($('#initialStop').value);
+ const t={
+  id:uid(),app_version:APP_VERSION,status:'open',mode:form.mode,timezone:MOSCOW_TIME_ZONE,date:form.mode==='Real'?nowIso():$('#tradeDate').value+' '+$('#tradeTime').value,
+  createdAt:nowIso(),updatedAt:nowIso(),instrument:$('#instrument').value,direction:form.direction,tfSetup:$('#tfSetup').value,tfEntry:$('#tfEntry').value,
+  strategy:$('#strategy').value,subtype:$('#subtypeWrap').classList.contains('hidden')?'':$('#subtype').value,gridLevel:$('#strategy').value==='По сетке'?$('#gridLevel').value:'',method:form.method,methods:[...form.methods],
+  wolfEntryVariant:$('#strategy').value==='Вульф'?$('#subtype').value:($('#strategy').value==='БАБУЛЯ'&&form.methods.includes('Вульф')?$('#babulyaWolfVariant').value:''),wolfSweepZone:($('#strategy').value==='Вульф'||($('#strategy').value==='БАБУЛЯ'&&form.methods.includes('Вульф')))&&$('#wolfSweepZone').checked,wolfShlepOptions:(($('#strategy').value==='Вульф'&&$('#subtype').value==='Шлёп')||($('#strategy').value==='БАБУЛЯ'&&form.methods.includes('Вульф')&&$('#babulyaWolfVariant').value==='Шлёп'))?['Объём','Лимитка','Серчи'].filter((label,i)=>[$('#wolfShlepVolume').checked,$('#wolfShlepLimit').checked,$('#wolfShlepSearch').checked][i]):[],
+  initialStop:num($('#initialStop').value),initialStopLevel:$('#initialStopLevel').value||'Ручной',currentStop:num($('#initialStop').value),
+  entries:[{level:$('#entryLevel1').value,execution:$('#entryLevel1').value,price:num($('#entryPrice1').value),riskShare:num($('#riskShare1').value),volume:num($('#volume1').value),maxAllowedVolume:r.max1,executed:true,executedAt:nowIso()}],
+  targets:[],babulyaRangeMode:isBabulyaRangeEntry()?babulyaRangeMode():'',availableTargets:availableTargetsForTrade({strategy:$('#strategy').value,method:form.method,methods:[...form.methods],babulyaRangeMode:isBabulyaRangeEntry()?babulyaRangeMode():'',subtype:$('#subtypeWrap').classList.contains('hidden')?'':$('#subtype').value,babulyaPoint:isBabulya()?$('#babulyaPoint').value:'',wolfEntryVariant:($('#strategy').value==='БАБУЛЯ'&&form.methods.includes('Вульф'))?$('#babulyaWolfVariant').value:'',gridLevel:$('#strategy').value==='По сетке'?$('#gridLevel').value:''}),
+  entryChecklist:{version:ENTRY_CHECKLIST_VERSION,reviewed:true,reviewedAt:nowIso(),answers:readEntryChecklist()},
+  entryPrecheck:{version:1,system:precheck.system,emotions:[...precheck.emotions],reviewedAt:nowIso()},
+  comment:$('#entryComment').value,
+  plannedRisk:r.actual,initialRisk:Math.abs(num($('#entryPrice1').value)-startStop)*specs[$('#instrument').value].contract*num($('#volume1').value),currentRisk:Math.abs(num($('#entryPrice1').value)-startStop)*specs[$('#instrument').value].contract*num($('#volume1').value),avgPrice:num($('#entryPrice1').value),totalVolume:num($('#volume1').value),remainingVolume:num($('#volume1').value),exits:[],stops:[],
+  violations:[],isReentry:$('#isReentry').value,previousTradeId:$('#prevTradeId').value,
+  babulyaPoint:isBabulya()?$('#babulyaPoint').value:'',
+  babulyaLevel:isBabulya()?babulyaLevelValue():'',
+  impulseReached23:'',impulseReachedMinus15:'',impulseReachedComment:''
+ };
+ const count=Number($('#entryCount').value||1);
+ for(let index=2;index<=count;index++){
+  t.entries.push({level:$('#entryLevel'+index).value,execution:$('#entryLevel'+index).value,price:num($('#entryPrice'+index).value),riskShare:num($('#riskShare'+index).value),volume:num($('#volume'+index).value),maxAllowedVolume:r['max'+index],executed:'pending'});
+ }
+ t.priceDigits=instrumentSpec(t.instrument).digits;
+ state.trades.push(t);
+ if(state.instrumentDrafts)delete state.instrumentDrafts[t.instrument];
+ save();resetForm();closeEntryGuard();nav('open')
+}
+function validateBeforeEntryGuard(){
+ const r=calcRisk();if(!r.ok)return alert('Сделка не проходит проверку риска или обязательных полей.');
+ if(!validBacktestDateTime())return;
+ if(!entryChecklistReviewed){
+  $('#entryChecklistPanel').open=true;
+  $('#entryChecklistPanel').scrollIntoView({behavior:'smooth',block:'center'});
+  return alert('Проверь ЧЕК-ЛИСТ и нажми «Проверено».')
+ }
  if(isRangeGridEntry()){
   const count=Number($('#entryCount').value||1);
   const levels=[1,2,3].filter(index=>index<=count).map(index=>$('#entryLevel'+index).value);
@@ -1547,41 +1641,103 @@ $('#saveTrade').onclick=()=>{
  }
  const startStop=num($('#initialStop').value);
  if(!initialStopDirectionOk(r.avg,startStop,currentEntryPrices()))return alert(initialStopDirectionMessage(r.avg,startStop,currentEntryPrices()));
- const t={
-  id:uid(),app_version:APP_VERSION,status:'open',mode:form.mode,timezone:MOSCOW_TIME_ZONE,date:form.mode==='Real'?nowIso():$('#tradeDate').value+' '+$('#tradeTime').value,
-  createdAt:nowIso(),updatedAt:nowIso(),instrument:$('#instrument').value,direction:form.direction,tfSetup:$('#tfSetup').value,tfEntry:$('#tfEntry').value,
-  strategy:$('#strategy').value,subtype:$('#subtypeWrap').classList.contains('hidden')?'':$('#subtype').value,gridLevel:$('#strategy').value==='По сетке'?$('#gridLevel').value:'',method:form.method,methods:[...form.methods],
-  initialStop:num($('#initialStop').value),initialStopLevel:$('#initialStopLevel').value||'Ручной',currentStop:num($('#initialStop').value),
-  entries:[
-   {level:$('#entryLevel1').value,execution:$('#entryLevel1').value,price:num($('#entryPrice1').value),riskShare:num($('#riskShare1').value),volume:num($('#volume1').value),maxAllowedVolume:r.max1,executed:true,executedAt:nowIso()}
-  ],
-  targets:[],availableTargets:availableTargetsForTrade({strategy:$('#strategy').value,method:form.method,methods:[...form.methods],subtype:$('#subtypeWrap').classList.contains('hidden')?'':$('#subtype').value,babulyaPoint:isBabulya()?$('#babulyaPoint').value:'',gridLevel:$('#strategy').value==='По сетке'?$('#gridLevel').value:''}),
-	  entryChecklist:{version:ENTRY_CHECKLIST_VERSION,reviewed:true,reviewedAt:nowIso(),answers:readEntryChecklist()},
-	  comment:$('#entryComment').value,
-  plannedRisk:r.actual,initialRisk:Math.abs(num($('#entryPrice1').value)-startStop)*specs[$('#instrument').value].contract*num($('#volume1').value),currentRisk:Math.abs(num($('#entryPrice1').value)-startStop)*specs[$('#instrument').value].contract*num($('#volume1').value),avgPrice:num($('#entryPrice1').value),totalVolume:num($('#volume1').value),remainingVolume:num($('#volume1').value),exits:[],stops:[],
-  violations:[],isReentry:$('#isReentry').value,previousTradeId:$('#prevTradeId').value,
-  babulyaPoint:isBabulya()?$('#babulyaPoint').value:'',
-  babulyaLevel:isBabulya()?babulyaLevelValue():'',
-  impulseReached23:'',impulseReachedMinus15:'',impulseReachedComment:''
- };
+ return true
+}
+const ENTRY_GUARD_EMOTIONS=['Спокойствие','Уверенность','Азарт','Страх','Неуверенность','Усталость','Желание отыграться'];
+let entryGuardTimer=null;
+function closeEntryGuard(){
+ if(entryGuardTimer){clearInterval(entryGuardTimer);entryGuardTimer=null}
+ const root=$('#entryGuardOverlay');if(root)root.remove();
+}
+function entryGuardSnapshot(){
+ const risk=calcRisk();
+ const instrument=$('#instrument').value;
+ const d=instrumentSpec(instrument).digits;
  const count=Number($('#entryCount').value||1);
- for(let index=2;index<=count;index++){
-  t.entries.push({
-   level:$('#entryLevel'+index).value,
-   execution:$('#entryLevel'+index).value,
-   price:num($('#entryPrice'+index).value),
-   riskShare:num($('#riskShare'+index).value),
-   volume:num($('#volume'+index).value),
-   maxAllowedVolume:r['max'+index],
-   executed:'pending'
-  });
- }
- t.priceDigits=instrumentSpec(t.instrument).digits;
- state.trades.push(t);
- if(state.instrumentDrafts)delete state.instrumentDrafts[t.instrument];
- save();resetForm();nav('open')
+ const entries=[1,2,3].filter(i=>i<=count).map(i=>Number($('#entryPrice'+i).value)||0).filter(Boolean);
+ return {instrument,direction:form.direction,strategy:$('#strategy').value,entry:entries.map(x=>x.toFixed(d)).join(' / ')||'—',stop:num($('#initialStop').value)?num($('#initialStop').value).toFixed(d):'—',risk:risk&&risk.ok?money(risk.actual):'—'}
+}
+function showEntryGuard(){
+ closeEntryGuard();
+ const snap=entryGuardSnapshot();
+ const root=document.createElement('div');root.id='entryGuardOverlay';root.className='entry-guard-overlay';
+ root.innerHTML=`<div class="entry-guard-sheet">
+  <div class="entry-guard-head"><b>Проверка перед открытием</b><span>до 30 секунд</span></div>
+  <div class="entry-guard-summary">
+   <div><small>Инструмент</small><b>${snap.instrument} · ${snap.direction}</b></div>
+   <div><small>Стратегия</small><b>${snap.strategy}</b></div>
+   <div><small>Точка входа</small><b>${snap.entry}</b></div>
+   <div><small>Точка выхода / стоп</small><b>${snap.stop}</b></div>
+   <div class="risk"><small>Риск сделки</small><b>${snap.risk}</b></div>
+  </div>
+  <section><h3>Сделка по системе?</h3><div class="entry-guard-choices">
+   <button type="button" data-system="Да">Да</button><button type="button" data-system="Нет">Нет</button>
+  </div></section>
+  <section><h3>Какие эмоции сейчас?</h3><p>Выбери минимум одну, максимум две</p>
+   <div class="entry-guard-emotions">${ENTRY_GUARD_EMOTIONS.map(x=>`<button type="button" data-emotion="${x}">${x}</button>`).join('')}</div>
+  </section>
+  <button type="button" class="primary" id="entryGuardContinue" disabled>Продолжить и открыть сделку</button>
+ </div>`;
+ document.body.append(root);
+ let system='',emotions=[];
+ const refresh=()=>{
+  root.querySelectorAll('[data-system]').forEach(b=>b.classList.toggle('active',b.dataset.system===system));
+  root.querySelectorAll('[data-emotion]').forEach(b=>b.classList.toggle('active',emotions.includes(b.dataset.emotion)));
+  root.querySelector('#entryGuardContinue').disabled=!(system&&emotions.length>=1&&emotions.length<=2)
+ };
+ root.querySelectorAll('[data-system]').forEach(b=>b.onclick=()=>{system=b.dataset.system;refresh()});
+ root.querySelectorAll('[data-emotion]').forEach(b=>b.onclick=()=>{
+  const value=b.dataset.emotion;
+  if(emotions.includes(value))emotions=emotions.filter(x=>x!==value);
+  else if(emotions.length<2)emotions.push(value);
+  refresh()
+ });
+ root.querySelector('#entryGuardContinue').onclick=()=>{
+  if(!system||!emotions.length)return;
+  const blockedReasons=[];
+  if(system==='Нет')blockedReasons.push('Сделка не по системе');
+  if(emotions.includes('Азарт'))blockedReasons.push('Азарт');
+  if(emotions.includes('Желание отыграться'))blockedReasons.push('Желание отыграться');
+  if(blockedReasons.length){recordBlockedEntryAttempt(system,emotions,blockedReasons);return}
+  const result=validateBeforeEntryGuard();
+  if(result!==true)return;
+  commitTradeAfterPrecheck({system,emotions})
+ };
+}
+function recordBlockedEntryAttempt(system,emotions,reasons){
+ const snap=entryGuardSnapshot();
+ state.blockedTradeAttempts=Array.isArray(state.blockedTradeAttempts)?state.blockedTradeAttempts:[];
+ state.blockedTradeAttempts.push({id:'BL-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),at:nowIso(),mode:form.mode,instrument:snap.instrument,direction:snap.direction,strategy:snap.strategy,system,emotions:[...emotions],reasons:[...reasons],status:'blocked'});
+ state.emotionalLockUntil=Date.now()+15*60*1000;
+ save();showEntryGuardLockout()
+}
+function showEntryGuardLockout(){
+ closeEntryGuard();
+ const root=document.createElement('div');root.id='entryGuardOverlay';root.className='entry-guard-overlay lockout';
+ root.innerHTML='<div class="entry-guard-sheet lockout-sheet"><div class="lockout-message">УСПОКОЙСЯ</div><div class="lockout-message secondary-message">СДЕЛАЙ ПАУЗУ — ПРОГУЛЯЙСЯ</div><div class="lockout-time" id="entryGuardCountdown">15:00</div><p>После перерыва проверка эмоций запустится заново.</p></div>';
+ document.body.append(root);
+ const tick=()=>{
+  const left=Math.max(0,Number(state.emotionalLockUntil||0)-Date.now());
+  const seconds=Math.ceil(left/1000);
+  const el=$('#entryGuardCountdown');
+  if(el)el.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+  if(left<=0){
+   if(entryGuardTimer){clearInterval(entryGuardTimer);entryGuardTimer=null}
+   state.emotionalLockUntil=null;save();showEntryGuard()
+  }
+ };
+ tick();entryGuardTimer=setInterval(tick,1000)
+}
+function resumeEntryGuard(){
+ state.blockedTradeAttempts=Array.isArray(state.blockedTradeAttempts)?state.blockedTradeAttempts:[];
+ if(Number(state.emotionalLockUntil)>Date.now())showEntryGuardLockout();
+ else if(state.emotionalLockUntil){state.emotionalLockUntil=null;save()}
+}
+$('#saveTrade').onclick=()=>{
+ if(!validateBeforeEntryGuard())return;
+ if(Number(state.emotionalLockUntil)>Date.now())return showEntryGuardLockout();
+ showEntryGuard()
 };
-
 
 function availableTargetsForTrade(t){
  const strategy=t.strategy||'';
@@ -1593,7 +1749,11 @@ function availableTargetsForTrade(t){
   if(!out.some(x=>x.group===group&&x.label===label))out.push({group,label})
  });
 
- if(['В.5','В+И','ВС','ВвД'].includes(strategy)){
+ if(strategy==='Вульф'){
+  const variant=t.wolfEntryVariant||t.subtype||'К-3';add('Цели Вульфа',['Т4','Т6']);
+  if(variant==='К-3')add('Цели К-3',['1.6','2.4','2.6']);
+  if(variant==='Импульс')add('Цели И',['1.2','1.6','2.0','2.4','2.6','3.6','4.23']);
+ }else if(['В.5','В+И','ВС','ВвД'].includes(strategy)){
   add('Цели Вульфа',['Т4','Т6']);
   if(strategy==='ВвД')add('Доп. цель ВвД',['Граница Д']);
   if(impulse)add('Цели И',['1.2','1.6','2.0','2.4','2.6','3.6','4.23']);
@@ -1613,8 +1773,10 @@ function availableTargetsForTrade(t){
   const spec=babulyaSubtype(t.subtype);
   const byPoint=spec.byPoint&&spec.byPoint[String(t.babulyaPoint||'')];
   add('Точки бабули',byPoint&&byPoint.length?byPoint:spec.targets);
-  if(methods.includes('В')||methods.includes('В+И'))add('Цели Вульфа',['Т4','Т6']);
+  if(methods.includes('Вульф')||methods.includes('В')||methods.includes('В+И')){const variant=t.wolfEntryVariant||'К-3';add('Цели Вульфа',['Т4','Т6']);if(variant==='К-3')add('Цели К-3',['1.6','2.4','2.6']);if(variant==='Импульс')add('Цели И',['1.2','1.6','2.0','2.4','2.6','3.6','4.23']);}
   if(methods.includes('И')||methods.includes('В+И'))add('Цели И',['1.2','1.6','2.0','2.4','2.6','3.6','4.23']);
+  if(methods.includes('К-3'))add('Цели К-3',['1.6','2.4','2.6']);
+  if(methods.includes('Диапазон')){const mode=t.babulyaRangeMode||'SP';if(mode==='По сетке')add('Цели диапазона',['Граница Д','1.6 Д','2.0 Д']);else if(mode==='И')add('Цели И',['1.2','1.6','2.0','2.4','2.6','3.6','4.23']);else if(mode==='К-3')add('Цели К-3',['1.6','2.4','2.6']);else add('Цели диапазона',['Граница Д','1.6','2.0']);}
  }else if(strategy==='Стата'){
   add('Цели Стата',['2.6']);
  }else if(strategy==='Слабый'){
@@ -1671,6 +1833,23 @@ function riskStatusLabel(t){
  if(v<0)return 'Зафиксировано стопом';
  return 'Текущий риск';
 }
+function showOpenTargetProgress(id){
+ const t=getTrade(id);if(!t||t.status!=='open')return;
+ const targets=t.availableTargets&&t.availableTargets.length?t.availableTargets:availableTargetsForTrade(t);
+ const reached=new Set();
+ Object.entries(t.targetProgressBeforeClose||{}).forEach(([group,labels])=>(labels||[]).forEach(label=>reached.add(group+'||'+label)));
+ const checks=targets.map((x,i)=>`<label class="checkline"><input type="checkbox" data-before-target="${i}" ${reached.has(x.group+'||'+x.label)?'checked':''}> ${x.group}: ${x.label}</label>`).join('')||'<div class="mini-note">Для этой сделки цели не заданы.</div>';
+ modal('Цели до закрытия',`<div class="field"><label>Какие цели цена уже достигла, пока сделка была открыта?</label>${checks}<div class="mini-note">Эти отметки не меняют фактическую прибыль и не заменяют запись выхода.</div></div><button class="primary" id="saveBeforeTargets">Сохранить отметки</button>`);
+ const boxes=$('[data-before-target]');
+ boxes.forEach(cb=>cb.onchange=()=>{
+  const current=targets[Number(cb.dataset.beforeTarget)],same=targets.map((x,i)=>({x,i})).filter(z=>z.x.group===current.group),pos=same.findIndex(z=>z.i===Number(cb.dataset.beforeTarget));
+  same.forEach((z,j)=>{const box=boxes.find(b=>Number(b.dataset.beforeTarget)===z.i);if(box){if(cb.checked&&j<=pos)box.checked=true;if(!cb.checked&&j>=pos)box.checked=false}})
+ });
+ $('#saveBeforeTargets').onclick=()=>{
+  const grouped={};boxes.filter(b=>b.checked).forEach(b=>{const x=targets[Number(b.dataset.beforeTarget)];(grouped[x.group]||(grouped[x.group]=[])).push(x.label)});
+  t.targetProgressBeforeClose=grouped;touchTrade(t);save();$('#tradeModal').classList.remove('show');renderOpen()
+ }
+}
 function tradeCard(t,kind='open'){
  const c=document.createElement('div');c.className='card trade';
  c.innerHTML=`<div class="trade-head"><div><div class="trade-title">${t.instrument} · ${t.direction}</div><div class="mini-note">${t.strategy}${t.subtype?' / '+t.subtype:''}${gridStrategyLabel(t)} · ${t.method} · ${t.id}</div></div><span class="badge">${t.mode}</span></div>
@@ -1689,14 +1868,16 @@ function tradeCard(t,kind='open'){
  <div class="metric"><span>Прибыль</span><b>${money(realizedPnl(t))}</b></div>
  <div class="metric"><span>Фиксация</span><b>${reachedTargets(t)}</b></div>
  <div class="metric"><span>Цена достигла</span><b>${priceReachedLabel(t)}</b></div>
+ <div class="metric"><span>Цели до закрытия</span><b>${targetProgressText(t.targetProgressBeforeClose)}</b></div>
  <div class="metric"><span>R итог</span><b>${t.rResult==null?'—':t.rResult.toFixed(2)+'R'}</b></div>
  </div>`;
  const a=document.createElement('div');a.className='actions';
  if(kind==='open'){
   const b1=document.createElement('button');b1.className='secondary';b1.textContent='Перенести стоп';b1.onclick=()=>showStop(t.id);
   const b2=document.createElement('button');b2.className='secondary';b2.textContent='Записать выход';b2.onclick=()=>showClose(t.id);
-  const b3=document.createElement('button');b3.className='secondary wide';b3.textContent='Журнал сделки';b3.onclick=()=>showDetails(t.id);
-  a.append(b1,b2,b3);
+  const b3=document.createElement('button');b3.className='secondary';b3.textContent='Отметить цели';b3.onclick=()=>showOpenTargetProgress(t.id);
+  const b4=document.createElement('button');b4.className='secondary wide';b4.textContent='Журнал сделки';b4.onclick=()=>showDetails(t.id);
+  a.append(b1,b2,b3,b4);
  }else if(kind==='pending'){
   const b=document.createElement('button');b.className='primary wide';b.textContent='Отметить максимальную цель';b.onclick=()=>showFinalize(t.id);a.append(b)
  }else{
@@ -1709,12 +1890,40 @@ function renderOpen(){
  const list=$('#openList'),ts=openTrades();$('#openCountLabel').textContent=ts.length+' сделок';list.replaceChildren(...(ts.length?ts.map(t=>tradeCard(t)):[Object.assign(document.createElement('div'),{className:'card empty',textContent:'Открытых сделок нет.'})]))
 }
 function renderDone(){
- const pending=state.trades.filter(t=>t.status==='pending'),hist=state.trades.filter(t=>t.status==='done'||t.status==='not_triggered').slice().reverse();
+ const pending=state.trades.filter(t=>t.status==='pending'),allHistory=state.trades.filter(t=>t.status==='done'||t.status==='not_triggered').slice().reverse();
+ const dateFilter=($('#historyDateFilter')?.value||'').trim().toLowerCase(),instrumentFilter=($('#historyInstrumentFilter')?.value||'').trim().toLowerCase();
+ const hist=allHistory.filter(t=>(!dateFilter||formatTradeDate(t).toLowerCase().includes(dateFilter))&&(!instrumentFilter||String(t.instrument||'').toLowerCase().includes(instrumentFilter)));
  $('#pendingList').replaceChildren(...(pending.length?pending.map(t=>tradeCard(t,'pending')):[Object.assign(document.createElement('div'),{className:'card empty',textContent:'Нет сделок, ожидающих завершения.'})]));
- $('#historyList').replaceChildren(...(hist.length?hist.map(t=>tradeCard(t,'history')):[Object.assign(document.createElement('div'),{className:'card empty',textContent:'История пока пустая.'})]));
- $('#pendingList').classList.toggle('hidden',form.doneView!=='pending');$('#historyList').classList.toggle('hidden',form.doneView!=='history')
+ $('#historyList').replaceChildren(...(hist.length?hist.map(t=>tradeCard(t,'history')):[Object.assign(document.createElement('div'),{className:'card empty',textContent:allHistory.length?'По заданным фильтрам ничего не найдено.':'История пока пустая.'})]));
+ $('#pendingList').classList.toggle('hidden',form.doneView!=='pending');$('#historyFilters').classList.toggle('hidden',form.doneView!=='history');$('#historyList').classList.toggle('hidden',form.doneView!=='history');
+ renderBlockedAttempts()
 }
-$$('#doneSeg button').forEach(b=>b.onclick=()=>{form.doneView=b.dataset.done;$$('#doneSeg button').forEach(x=>x.classList.toggle('active',x===b));renderDone()});
+function renderBlockedAttempts(){
+ const root=$('#blockedAttemptsList');if(!root)return;
+ const attempts=(state.blockedTradeAttempts||[]).slice().reverse();
+ root.innerHTML=attempts.length?attempts.map(a=>`<div class="exit-row"><div><b>${a.instrument||'—'} · ${a.strategy||'—'}</b><br>${formatStatusDate(a.at)}<br><span class="mini-note">Причина: ${(a.reasons||[]).join(', ')} · Эмоции: ${(a.emotions||[]).join(', ')||'—'} · По системе: ${a.system||'—'}</span></div><b>Блокировка</b></div>`).join(''):'Заблокированных попыток пока нет.'
+}
+function renderEntryPsychStats(){
+ const root=$('#entryPsychStats');if(!root)return;
+ const trades=(state.trades||[]).filter(t=>t.status==='done'&&t.entryPrecheck);
+ const emotions=ENTRY_GUARD_EMOTIONS;
+ const blocked=state.blockedTradeAttempts||[];
+ const targetGroups={};trades.forEach(t=>{const wolfInfo=(t.strategy==='Вульф'||(t.strategy==='БАБУЛЯ'&&(t.methods||[]).includes('Вульф')))?` · ${t.wolfEntryVariant||'К-3'} · ${t.wolfSweepZone?'Свит-зона':'Точка 5'}${(t.wolfShlepOptions||[]).length?' · '+t.wolfShlepOptions.join('+'):''}`:'';const identity=[t.strategy,t.strategy==='Вульф'?'':t.subtype||'',t.babulyaPoint||'',t.method||''].filter(Boolean).join(' · ')+wolfInfo;const add=(phase,obj)=>Object.entries(obj||{}).forEach(([group,labels])=>(labels||[]).forEach(label=>{const key=identity+'||'+phase+'||'+group+'||'+label;targetGroups[key]=(targetGroups[key]||0)+1}));add('До закрытия',t.targetProgressBeforeClose);add('После закрытия',t.targetProgressAfterClose||t.priceReachedByGroup)});
+ const targetStats=Object.entries(targetGroups).sort((a,b)=>b[1]-a[1]).map(([key,count])=>{const [identity,phase,group,label]=key.split('||');return `<div class="exit-row"><div><b>${label}</b><br><span class="mini-note">${identity} · ${phase} · ${group}</span></div><b>${count}</b></div>`}).join('');
+ const emotionRows=emotions.map(name=>{
+  const rows=trades.filter(t=>(t.entryPrecheck.emotions||[]).includes(name));
+  const wins=rows.filter(t=>Number(t.pnl??realizedPnl(t))>0).length,losses=rows.filter(t=>Number(t.pnl??realizedPnl(t))<0).length;
+  const profit=rows.reduce((sum,t)=>sum+Math.max(0,Number(t.pnl??realizedPnl(t))),0),loss=rows.reduce((sum,t)=>sum+Math.min(0,Number(t.pnl??realizedPnl(t))),0);
+  return `<div class="exit-row"><div><b>${name}</b><br><span class="mini-note">${rows.length} сделок · плюс ${wins} / минус ${losses} · win rate ${rows.length?Math.round(wins/rows.length*100):0}%<br>Прибыль ${money(profit)} · убыток ${money(loss)}</span></div><b>${money(profit+loss)}</b></div>`
+ }).join('');
+ const combos={};trades.forEach(t=>{const key=(t.entryPrecheck.emotions||[]).slice().sort().join(' + ')||'Без эмоций';(combos[key]||(combos[key]=[])).push(t)});
+ const comboRows=Object.entries(combos).map(([name,rows])=>`<div class="exit-row"><div><b>${name}</b><br><span class="mini-note">${rows.length} сделок</span></div><b>${money(rows.reduce((sum,t)=>sum+Number(t.pnl??realizedPnl(t)),0))}</b></div>`).join('');
+ const systemRows=['Да','Нет'].map(value=>{const rows=trades.filter(t=>t.entryPrecheck.system===value);const wins=rows.filter(t=>Number(t.pnl??realizedPnl(t))>0).length,losses=rows.filter(t=>Number(t.pnl??realizedPnl(t))<0).length;const profit=rows.reduce((sum,t)=>sum+Math.max(0,Number(t.pnl??realizedPnl(t))),0),loss=rows.reduce((sum,t)=>sum+Math.min(0,Number(t.pnl??realizedPnl(t))),0);return `<div class="exit-row"><div><b>${value==='Да'?'По системе':'Не по системе'}</b><br><span class="mini-note">${rows.length} сделок · плюс ${wins} / минус ${losses} · win rate ${rows.length?Math.round(wins/rows.length*100):0}%<br>Прибыль ${money(profit)} · убыток ${money(loss)}</span></div><b>${money(profit+loss)}</b></div>`}).join('');
+ const wolfStats={};trades.filter(t=>t.strategy==='Вульф'||(t.strategy==='БАБУЛЯ'&&(t.methods||[]).includes('Вульф'))).forEach(t=>{const key=[t.strategy==='БАБУЛЯ'?'Бабуля · Вульф':'Вульф',t.wolfEntryVariant||t.subtype||'—',t.wolfSweepZone?'Свит-зона':'Точка 5',...(t.wolfEntryVariant==='Шлёп'?(t.wolfShlepOptions||[]):[])].join(' · ');wolfStats[key]=(wolfStats[key]||0)+1});const wolfStatsHtml=Object.entries(wolfStats).map(([name,count])=>`<div class="exit-row"><span>${name}</span><b>${count} сделок</b></div>`).join('');
+ root.innerHTML=`<div class="card"><h3>Вульф · статистика входов</h3>${wolfStatsHtml||'<div class="mini-note">Закрытых сделок по новой структуре Вульфа пока нет.</div>'}</div><div class="card"><h3>Цели по стратегиям и способам входа</h3>${targetStats||'<div class="mini-note">Отмечай цели в открытых сделках и при завершении — здесь появится статистика.</div>'}</div><div class="card"><h3>Эмоции</h3>${emotionRows||'<div class="mini-note">Пока нет закрытых сделок с сохранённой проверкой.</div>'}</div><div class="card"><h3>Сочетания эмоций</h3>${comboRows||'<div class="mini-note">Данных пока нет.</div>'}</div><div class="card"><h3>По системе / не по системе</h3>${systemRows}<div class="mini-note">Несистемные сделки блокируются новой проверкой; показатель «Нет» останется для старых записей и импортированных данных.</div></div><div class="card"><h3>Блокировки</h3><div class="exit-row"><span>Всего заблокированных попыток</span><b>${blocked.length}</b></div>${Object.entries(blocked.reduce((acc,a)=>{(a.reasons||[]).forEach(reason=>acc[reason]=(acc[reason]||0)+1);return acc},{})).map(([reason,count])=>`<div class="exit-row"><span>${reason}</span><b>${count}</b></div>`).join('')||'<div class="mini-note">Блокировок пока нет.</div>'}</div>`
+}
+$('#doneSeg button').forEach(b=>b.onclick=()=>{form.doneView=b.dataset.done;$('#doneSeg button').forEach(x=>x.classList.toggle('active',x===b));renderDone()});
+['historyDateFilter','historyInstrumentFilter'].forEach(id=>{const el=$('#'+id);if(el)el.oninput=()=>renderDone()});
 
 function modal(title,html){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;$('#tradeModal').classList.add('show')}
 $('[data-close]').onclick=()=>$('#tradeModal').classList.remove('show');
@@ -2030,6 +2239,7 @@ function showClose(id){
   }
  }
 }
+function targetProgressText(obj){const rows=Object.entries(obj||{}).filter(([,v])=>Array.isArray(v)&&v.length).map(([group,labels])=>group+': '+labels.join(', '));return rows.join(' · ')||'—'}
 function priceReachedLabel(t){
  const grouped=t.priceReachedByGroup&&typeof t.priceReachedByGroup==='object'?t.priceReachedByGroup:{};
  const parts=Object.values(grouped).filter(v=>Array.isArray(v)&&v.length).map(v=>v.join(', '));
@@ -2077,7 +2287,8 @@ function showFinalize(id){
   const key=`${x.group}||${x.label}`;
   return `<label class="checkline"><input type="checkbox" data-reached-target="${i}" ${selectedKeys.has(key)?'checked':''}> ${x.group}: ${x.label}</label>`
  }).join('') || '<div class="mini-note">Нет целей для этой стратегии.</div>';
- modal('Завершить статистику',`<div class="field"><label>Цена достигла</label>${reachedChecks}<div class="mini-note">При выборе старшей цели предыдущие цели этой же группы отмечаются автоматически.</div></div>
+ const beforeCloseText=targetProgressText(t.targetProgressBeforeClose);
+ modal('Завершить статистику',`<div class="field"><label>Достигнуто до закрытия</label><div class="mini-note">${beforeCloseText}</div></div><div class="field"><label>Достигнуто после закрытия</label>${reachedChecks}<div class="mini-note">При выборе старшей цели предыдущие цели этой же группы отмечаются автоматически. Эти отметки не меняют фактический PnL.</div></div>
  ${t.strategy==='БАБУЛЯ'?`<div class="field"><label>Сетап · пропорции точек</label><select id="mSetupQuality"><option value="">Не отмечать</option><option value="чисто">чисто</option><option value="B вне нормы">B вне нормы</option><option value="C вне нормы">C вне нормы</option><option value="D вне нормы">D вне нормы</option></select><div class="mini-note">Оценка на глаз: попал ли сетап в свои проценты.</div></div>`:''}
  ${t.strategy==='Слабый'&&t.subtype==='от Т4'?'<div class="field"><label>Цена дошла до Т5?</label><select id="mReachedT5"><option>Да</option><option>Нет</option></select></div><div class="field"><label>Комментарий почему</label><textarea id="mT5Comment"></textarea></div>':''}
  <details class="details"><summary>Оценка исполнения · необязательно</summary><div class="inside">
@@ -2109,6 +2320,7 @@ function showFinalize(id){
   const maxTargets={};
   Object.entries(grouped).forEach(([group,labels])=>{maxTargets[group]=labels[labels.length-1]});
   t.priceReachedByGroup=grouped;
+  t.targetProgressAfterClose=grouped;
   t.priceReachedTargets=Object.values(grouped).flat();
   t.maxTargets=maxTargets;
   t.maxTarget=Object.values(maxTargets).join(' / ')||'—';
@@ -2558,7 +2770,7 @@ function showDetails(id){
 	 ${checklistDetailsHtml(t)}
 	 <div class="exit-ledger"><b>История стопов</b>${stops}</div>
  <div class="exit-ledger"><b>Фактические выходы</b>${exits}</div>
- <p><b>Прибыль:</b> ${money(realizedPnl(t))}<br><b>Фиксация:</b> ${reachedTargets(t)}<br><b>Цена достигла:</b> ${priceReachedLabel(t)}<br><b>Итог:</b> ${Number(t.rResult||0).toFixed(2)}R · <b>Максимальные цели:</b> ${maxTargetsText(t)}</p>
+ <p><b>Прибыль:</b> ${money(realizedPnl(t))}<br><b>Фиксация:</b> ${reachedTargets(t)}<br><b>Цели до закрытия:</b> ${targetProgressText(t.targetProgressBeforeClose)}<br><b>Цели после закрытия:</b> ${targetProgressText(t.targetProgressAfterClose||t.priceReachedByGroup)}<br><b>Итог:</b> ${Number(t.rResult||0).toFixed(2)}R · <b>Максимальные цели:</b> ${maxTargetsText(t)}</p>
   ${rangeEntryReviewText(t)}
  ${t.strategy==='БАБУЛЯ'?`<p><b>Точка схемы:</b> ${t.babulyaPoint||'—'}${t.babulyaLevel?' · '+t.babulyaLevel:''} · <b>Сетап:</b> ${t.setupQuality||'—'}</p>`:''}
  ${t.strategy==='Слабый'&&t.subtype==='от Т4'?`<p><b>Цена дошла до Т5:</b> ${t.reachedT5||'—'}${t.t5Comment?`<br><b>Комментарий Т5:</b> ${t.t5Comment}`:''}</p>`:''}
@@ -2578,7 +2790,7 @@ function showDetails(id){
  $('#mDeleteTrade').onclick=()=>deleteTrade(t.id)
 }
 
-const APP_VERSION='70';
+const APP_VERSION='78';
 const STORAGE_KEY='tradingOS_v3';
 function fileStamp(){
  const d=new Date();
@@ -2960,7 +3172,7 @@ applyBacktestDateTimeMasks();
 setTheme(state.theme||'light');
 $('#volume1').value='0.01';$('#volume2').value='0.01';$('#volume3').value='0.01';
 $('#volumeRange1').value='0.01';$('#volumeRange2').value='0.01';$('#volumeRange3').value='0.01';
-renderEntryChecklist();syncMethodString();renderStaticChips();renderStrategy();loadInstrumentDraft(activeInstrument);updateInstrumentPriceUI();updateHeader();updateStorageStatus();calcRisk();
+renderEntryChecklist();resumeEntryGuard();syncMethodString();renderStaticChips();renderStrategy();loadInstrumentDraft(activeInstrument);updateInstrumentPriceUI();updateHeader();updateStorageStatus();calcRisk();
 </script>
 </body>
 </html>
