@@ -1329,7 +1329,7 @@ $$('#modeSeg button').forEach(b=>b.onclick=()=>{
 });
 $$('.direction button').forEach(b=>b.onclick=()=>{
  form.direction=b.dataset.dir;$$('.direction button').forEach(x=>x.classList.toggle('active',x===b));
- if($('#strategy').value==='Диапазон'){form.targets=[];renderStrategy()}
+ if($('#strategy').value==='Диапазон'||isBabulyaRangeEntry()){form.targets=[];renderStrategy()}
  saveInstrumentDraft(activeInstrument);calcRisk()
 });
 function toggleEntry2(resetShares=true){
@@ -1873,16 +1873,18 @@ function renderEntryPsychStats(){
  const trades=(state.trades||[]).filter(t=>t.status==='done'&&t.entryPrecheck);
  const emotions=ENTRY_GUARD_EMOTIONS;
  const blocked=state.blockedTradeAttempts||[];
+ const targetGroups={};trades.forEach(t=>{const identity=[t.strategy,t.subtype||'',t.babulyaPoint||'',t.method||''].filter(Boolean).join(' · ');const add=(phase,obj)=>Object.entries(obj||{}).forEach(([group,labels])=>(labels||[]).forEach(label=>{const key=identity+'||'+phase+'||'+group+'||'+label;targetGroups[key]=(targetGroups[key]||0)+1}));add('До закрытия',t.targetProgressBeforeClose);add('После закрытия',t.targetProgressAfterClose||t.priceReachedByGroup)});
+ const targetStats=Object.entries(targetGroups).sort((a,b)=>b[1]-a[1]).map(([key,count])=>{const [identity,phase,group,label]=key.split('||');return `<div class="exit-row"><div><b>${label}</b><br><span class="mini-note">${identity} · ${phase} · ${group}</span></div><b>${count}</b></div>`}).join('');
  const emotionRows=emotions.map(name=>{
   const rows=trades.filter(t=>(t.entryPrecheck.emotions||[]).includes(name));
-  const wins=rows.filter(t=>Number(t.pnl??realizedPnl(t))>0).length;
-  const pnl=rows.reduce((sum,t)=>sum+Number(t.pnl??realizedPnl(t)),0);
-  return `<div class="exit-row"><div><b>${name}</b><br><span class="mini-note">${rows.length} закрытых сделок · прибыльных ${rows.length?Math.round(wins/rows.length*100):0}%</span></div><b>${money(pnl)}</b></div>`
+  const wins=rows.filter(t=>Number(t.pnl??realizedPnl(t))>0).length,losses=rows.filter(t=>Number(t.pnl??realizedPnl(t))<0).length;
+  const profit=rows.reduce((sum,t)=>sum+Math.max(0,Number(t.pnl??realizedPnl(t))),0),loss=rows.reduce((sum,t)=>sum+Math.min(0,Number(t.pnl??realizedPnl(t))),0);
+  return `<div class="exit-row"><div><b>${name}</b><br><span class="mini-note">${rows.length} сделок · плюс ${wins} / минус ${losses} · win rate ${rows.length?Math.round(wins/rows.length*100):0}%<br>Прибыль ${money(profit)} · убыток ${money(loss)}</span></div><b>${money(profit+loss)}</b></div>`
  }).join('');
  const combos={};trades.forEach(t=>{const key=(t.entryPrecheck.emotions||[]).slice().sort().join(' + ')||'Без эмоций';(combos[key]||(combos[key]=[])).push(t)});
  const comboRows=Object.entries(combos).map(([name,rows])=>`<div class="exit-row"><div><b>${name}</b><br><span class="mini-note">${rows.length} сделок</span></div><b>${money(rows.reduce((sum,t)=>sum+Number(t.pnl??realizedPnl(t)),0))}</b></div>`).join('');
- const systemRows=['Да','Нет'].map(value=>{const rows=trades.filter(t=>t.entryPrecheck.system===value);return `<div class="exit-row"><div><b>${value==='Да'?'По системе':'Не по системе'}</b><br><span class="mini-note">${rows.length} закрытых сделок</span></div><b>${money(rows.reduce((sum,t)=>sum+Number(t.pnl??realizedPnl(t)),0))}</b></div>`}).join('');
- root.innerHTML=`<div class="card"><h3>Эмоции</h3>${emotionRows||'<div class="mini-note">Пока нет закрытых сделок с сохранённой проверкой.</div>'}</div><div class="card"><h3>Сочетания эмоций</h3>${comboRows||'<div class="mini-note">Данных пока нет.</div>'}</div><div class="card"><h3>По системе / не по системе</h3>${systemRows}<div class="mini-note">Несистемные сделки блокируются новой проверкой; показатель «Нет» останется для старых записей и импортированных данных.</div></div><div class="card"><h3>Блокировки</h3><div class="exit-row"><span>Всего заблокированных попыток</span><b>${blocked.length}</b></div>${Object.entries(blocked.reduce((acc,a)=>{(a.reasons||[]).forEach(reason=>acc[reason]=(acc[reason]||0)+1);return acc},{})).map(([reason,count])=>`<div class="exit-row"><span>${reason}</span><b>${count}</b></div>`).join('')||'<div class="mini-note">Блокировок пока нет.</div>'}</div>`
+ const systemRows=['Да','Нет'].map(value=>{const rows=trades.filter(t=>t.entryPrecheck.system===value);const wins=rows.filter(t=>Number(t.pnl??realizedPnl(t))>0).length,losses=rows.filter(t=>Number(t.pnl??realizedPnl(t))<0).length;const profit=rows.reduce((sum,t)=>sum+Math.max(0,Number(t.pnl??realizedPnl(t))),0),loss=rows.reduce((sum,t)=>sum+Math.min(0,Number(t.pnl??realizedPnl(t))),0);return `<div class="exit-row"><div><b>${value==='Да'?'По системе':'Не по системе'}</b><br><span class="mini-note">${rows.length} сделок · плюс ${wins} / минус ${losses} · win rate ${rows.length?Math.round(wins/rows.length*100):0}%<br>Прибыль ${money(profit)} · убыток ${money(loss)}</span></div><b>${money(profit+loss)}</b></div>`}).join('');
+ root.innerHTML=`<div class="card"><h3>Цели по стратегиям и способам входа</h3>${targetStats||'<div class="mini-note">Отмечай цели в открытых сделках и при завершении — здесь появится статистика.</div>'}</div><div class="card"><h3>Эмоции</h3>${emotionRows||'<div class="mini-note">Пока нет закрытых сделок с сохранённой проверкой.</div>'}</div><div class="card"><h3>Сочетания эмоций</h3>${comboRows||'<div class="mini-note">Данных пока нет.</div>'}</div><div class="card"><h3>По системе / не по системе</h3>${systemRows}<div class="mini-note">Несистемные сделки блокируются новой проверкой; показатель «Нет» останется для старых записей и импортированных данных.</div></div><div class="card"><h3>Блокировки</h3><div class="exit-row"><span>Всего заблокированных попыток</span><b>${blocked.length}</b></div>${Object.entries(blocked.reduce((acc,a)=>{(a.reasons||[]).forEach(reason=>acc[reason]=(acc[reason]||0)+1);return acc},{})).map(([reason,count])=>`<div class="exit-row"><span>${reason}</span><b>${count}</b></div>`).join('')||'<div class="mini-note">Блокировок пока нет.</div>'}</div>`
 }
 $('#doneSeg button').forEach(b=>b.onclick=()=>{form.doneView=b.dataset.done;$('#doneSeg button').forEach(x=>x.classList.toggle('active',x===b));renderDone()});
 ['historyDateFilter','historyInstrumentFilter'].forEach(id=>{const el=$('#'+id);if(el)el.oninput=()=>renderDone()});
@@ -2752,7 +2754,7 @@ function showDetails(id){
  $('#mDeleteTrade').onclick=()=>deleteTrade(t.id)
 }
 
-const APP_VERSION='73';
+const APP_VERSION='74';
 const STORAGE_KEY='tradingOS_v3';
 function fileStamp(){
  const d=new Date();
