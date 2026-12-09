@@ -1319,7 +1319,9 @@ function renderStrategy(){
 }else if(isBabulya()){
   const sub=$('#subtype').value||'4.1';
   const spec=babulyaSubtype(sub);
-  hint.innerHTML='<b>БАБУЛЯ '+sub+':</b> '+(spec.bHint?spec.bHint+'. ':'')+'условия точек — '+spec.points.map(e=>e.point+' ('+e.hint+')').join(' · ')+'.<br>Цели схемы: '+spec.targets.join(' → ')+'.<br>Точка схемы выбирается сверху. Уровни входов — по способу входа: И → 50 / 23 / -15, В → СЕРЧ / Лимитка, В+И → СЕРЧ / Лимитка + И. Входов может быть 1 или 2.';
+  const babWolf=form.methods.includes('Вульф'),variant=$('#babulyaWolfVariant').value;
+  const wolfHint=babWolf?(variant==='Шлёп'?' Вульф / Шлёп: отметь Объём, Лимитка и/или Серчи.':` Вульф / ${variant}: общие цели Т4 и Т6.`)+' '+($('#wolfSweepZone').checked?'Вход со Свит-зоной.':'Без Свит-зоны — вход от точки 5.'):'';
+  hint.innerHTML='<b>БАБУЛЯ '+sub+':</b> '+(spec.bHint?spec.bHint+'. ':'')+'условия точек — '+spec.points.map(e=>e.point+' ('+e.hint+')').join(' · ')+'.<br>Цели схемы: '+spec.targets.join(' → ')+'.<br>Способы входа: И, Вульф, К-3, Диапазон. Для Вульфа выбери вариант входа выше. '+wolfHint+' Входов может быть 1 или 2.';
  }else if(isImpulseEntry()){
   hint.innerHTML='<b>Вход по И:</b> точки входа только 50 / 23 / -15. Уровень 38 — это стоп, а не точка входа.<br>Риск распределяется автоматически: 40% на дальний и 60% на ближний к стопу вход.';
  }else if(s==='Вульф'&&sel.value==='Шлёп'){
@@ -2788,7 +2790,7 @@ function showDetails(id){
  $('#mDeleteTrade').onclick=()=>deleteTrade(t.id)
 }
 
-const APP_VERSION='76';
+const APP_VERSION='77';
 const STORAGE_KEY='tradingOS_v3';
 function fileStamp(){
  const d=new Date();
