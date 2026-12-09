@@ -1317,6 +1317,10 @@ function renderStrategy(){
   hint.innerHTML='<b>БАБУЛЯ '+sub+':</b> '+(spec.bHint?spec.bHint+'. ':'')+'условия точек — '+spec.points.map(e=>e.point+' ('+e.hint+')').join(' · ')+'.<br>Цели схемы: '+spec.targets.join(' → ')+'.<br>Точка схемы выбирается сверху. Уровни входов — по способу входа: И → 50 / 23 / -15, В → СЕРЧ / Лимитка, В+И → СЕРЧ / Лимитка + И. Входов может быть 1 или 2.';
  }else if(isImpulseEntry()){
   hint.innerHTML='<b>Вход по И:</b> точки входа только 50 / 23 / -15. Уровень 38 — это стоп, а не точка входа.<br>Риск распределяется автоматически: 40% на дальний и 60% на ближний к стопу вход.';
+ }else if(s==='Вульф'&&sel.value==='Шлёп'){
+  hint.innerHTML='<b>Вход Шлёп:</b> укажи признаки исполнения — Объём, Лимитка и/или Серчи. Если Свит-зона не отмечена, сделка учитывается как вход от точки 5.';
+ }else if(s==='Вульф'){
+  hint.innerHTML='<b>Вход '+sel.value+':</b> общие цели Вульфа — Т4 и Т6. Если Свит-зона не отмечена, сделка учитывается как вход от точки 5.';
  }else{
   hint.textContent='Средняя цена считается взвешенно по объёмам. Для двух входов сумма долей риска должна быть 100%.';
  }
@@ -2779,7 +2783,7 @@ function showDetails(id){
  $('#mDeleteTrade').onclick=()=>deleteTrade(t.id)
 }
 
-const APP_VERSION='74';
+const APP_VERSION='75';
 const STORAGE_KEY='tradingOS_v3';
 function fileStamp(){
  const d=new Date();
