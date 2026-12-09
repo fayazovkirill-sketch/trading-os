@@ -3183,7 +3183,7 @@ $('#clearJournal').onclick=()=>{
 $('#resetAll').onclick=()=>{if(confirm('Удалить все локальные данные?')){localStorage.removeItem('tradingOS_v3');location.reload()}}
 
 applyBacktestDateTimeMasks();
-$('#modeSeg button').forEach(b=>b.classList.toggle('active',b.dataset.value===form.mode));
+document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('active',b.dataset.value===form.mode));
 $('#backtestDate').classList.toggle('hidden',form.mode!=='Backtest');
 setTheme(state.theme||'light');
 $('#volume1').value='0.01';$('#volume2').value='0.01';$('#volume3').value='0.01';
