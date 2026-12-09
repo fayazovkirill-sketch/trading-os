@@ -396,8 +396,6 @@ input,select,textarea,button{min-height:44px}
   </details>
 
   <div class="card">
-    <div class="field"><label>ОТ</label><div class="chips multi" id="otChips"></div></div>
-    <div class="field"><label>Подтверждения</label><div class="chips multi" id="confirmChips"></div></div>
     <div class="field"><label>Комментарий к входу</label><textarea id="entryComment" placeholder="Коротко: контекст, идея, отмена сценария"></textarea></div>
   </div>
 
@@ -675,7 +673,7 @@ if((state.schemaVersion||0)<43){
  state.schemaVersion=43;
  localStorage.setItem('tradingOS_v3',JSON.stringify(state));
 }
-let form={mode:state.mode||'Real',direction:'Long',method:'СЕРЧ',methods:['СЕРЧ'],targets:[],ot:[],conf:[],doneView:'pending'};
+let form={mode:state.mode||'Real',direction:'Long',method:'СЕРЧ',methods:['СЕРЧ'],targets:[],doneView:'pending'};
 const ENTRY_CHECKLIST_VERSION=1;
 const ENTRY_CHECKLIST_ITEMS=[
  {code:'rr_1_3',label:'R:R ≥ 1:3'},
@@ -831,9 +829,7 @@ function saveInstrumentDraft(instrument){
   volume1:$('#volume1').value||'0.01',
   volume2:$('#volume2').value||'0.01',
 	  volume3:$('#volume3').value||'0.01',
-	  ot:[...form.ot],
-	  confirmations:[...form.conf],
-	  entryChecklist:readEntryChecklist(),
+		  entryChecklist:readEntryChecklist(),
 	  entryChecklistReviewed,
 	  comment:$('#entryComment').value,
   isReentry:$('#isReentry').value,
@@ -846,7 +842,6 @@ function loadInstrumentDraft(instrument){
  if(!d){
   form.direction='Long';
   form.methods=['СЕРЧ'];
-  form.ot=[];form.conf=[];
   $('#strategy').value='В.5';
   renderStrategy();
   $('#tfSetup').value='M15';$('#tfEntry').value='M5';
@@ -863,8 +858,7 @@ function loadInstrumentDraft(instrument){
  }
  form.direction=d.direction||'Long';
  form.methods=Array.isArray(d.methods)&&d.methods.length?[...d.methods]:['СЕРЧ'];
- form.ot=Array.isArray(d.ot)?[...d.ot]:[];
- form.conf=Array.isArray(d.confirmations)?[...d.confirmations]:[];
+
  $('#strategy').value=rules[d.strategy]?d.strategy:'В.5';
  renderStrategy();
  if(d.subtype&&[...$('#subtype').options].some(o=>o.value===d.subtype)){
@@ -1112,12 +1106,7 @@ $$('#nav button').forEach(b=>b.onclick=()=>nav(b.dataset.nav));
 function chipButton(label,active,cb){
  const b=document.createElement('button');b.type='button';b.textContent=label;b.classList.toggle('active',active);b.onclick=cb;return b
 }
-function renderStaticChips(){
- const ots=['УрГ','УрПоИ','POC','УгГ','Истор','МА200','Трендовая','V(D)','V(W)','V(M)','З.ПОКУП','З.ПРОДАЖ'];
- const conf=['СЕРЧ','Лимитка','Объёмы','МакД','Крюк'];
- $('#otChips').replaceChildren(...ots.map(v=>chipButton(v,form.ot.includes(v),()=>{form.ot=form.ot.includes(v)?form.ot.filter(x=>x!==v):[...form.ot,v];renderStaticChips();saveInstrumentDraft(activeInstrument)})));
- $('#confirmChips').replaceChildren(...conf.map(v=>chipButton(v,form.conf.includes(v),()=>{form.conf=form.conf.includes(v)?form.conf.filter(x=>x!==v):[...form.conf,v];renderStaticChips();saveInstrumentDraft(activeInstrument)})));
-}
+function renderStaticChips(){}
 function syncMethodString(){
  form.method=form.methods.join(' + ');
 }
@@ -1486,7 +1475,6 @@ function resetForm(){
  $('#volume1').value='0.01';$('#volume2').value='0.01';$('#volume3').value='0.01';
  $('#volumeRange1').value='0.01';$('#volumeRange2').value='0.01';$('#volumeRange3').value='0.01';
 	 $('#entryCount').value='1';toggleEntry2();
-	 form.targets=[];form.ot=[];form.conf=[];$('#entryComment').value='';setEntryChecklist(emptyEntryChecklist(),false);renderStaticChips();updateInstrumentPriceUI();calcRisk()
 }
 $('#confirmEntryChecklist').onclick=()=>{
  entryChecklistReviewed=true;
@@ -1568,7 +1556,6 @@ $('#saveTrade').onclick=()=>{
    {level:$('#entryLevel1').value,execution:$('#entryLevel1').value,price:num($('#entryPrice1').value),riskShare:num($('#riskShare1').value),volume:num($('#volume1').value),maxAllowedVolume:r.max1,executed:true,executedAt:nowIso()}
   ],
   targets:[],availableTargets:availableTargetsForTrade({strategy:$('#strategy').value,method:form.method,methods:[...form.methods],subtype:$('#subtypeWrap').classList.contains('hidden')?'':$('#subtype').value,babulyaPoint:isBabulya()?$('#babulyaPoint').value:'',gridLevel:$('#strategy').value==='По сетке'?$('#gridLevel').value:''}),
-	  ot:[...form.ot],confirmations:[...form.conf],
 	  entryChecklist:{version:ENTRY_CHECKLIST_VERSION,reviewed:true,reviewedAt:nowIso(),answers:readEntryChecklist()},
 	  comment:$('#entryComment').value,
   plannedRisk:r.actual,initialRisk:Math.abs(num($('#entryPrice1').value)-startStop)*specs[$('#instrument').value].contract*num($('#volume1').value),currentRisk:Math.abs(num($('#entryPrice1').value)-startStop)*specs[$('#instrument').value].contract*num($('#volume1').value),avgPrice:num($('#entryPrice1').value),totalVolume:num($('#volume1').value),remainingVolume:num($('#volume1').value),exits:[],stops:[],
@@ -1688,7 +1675,7 @@ function tradeCard(t,kind='open'){
  const c=document.createElement('div');c.className='card trade';
  c.innerHTML=`<div class="trade-head"><div><div class="trade-title">${t.instrument} · ${t.direction}</div><div class="mini-note">${t.strategy}${t.subtype?' / '+t.subtype:''}${gridStrategyLabel(t)} · ${t.method} · ${t.id}</div></div><span class="badge">${t.mode}</span></div>
 	 <div class="mini-note" style="margin-top:8px"><b>Дата сделки:</b> ${formatTradeDate(t)}</div>
-	 <div class="mini-note" style="margin-top:6px"><b>ОТ:</b> ${(t.ot||[]).join(', ')||'—'}</div>
+ ${Array.isArray(t.ot)&&t.ot.length?`<div class="mini-note" style="margin-top:6px"><b>ОТ:</b> ${t.ot.join(', ')}</div>`:''}
 	 <div class="mini-note" style="margin-top:3px"><b>Подтверждения:</b> ${(t.confirmations||[]).join(', ')||'—'}</div>
 	 <button type="button" class="checklist-link">${checklistRecorded(t)?'ЧЕК-ЛИСТ · Проверено':'ЧЕК-ЛИСТ · отсутствует'}</button>
  ${t.status==='not_triggered'?'<div class="mini-note" style="margin-top:6px"><b>Вход не состоялся:</b> цена не дошла. PnL, R и статистика сделок не учитываются.</div>':''}
@@ -2566,7 +2553,8 @@ function showDetails(id){
  <p><b>Входы:</b><br>${entries}</p>
  <p><b>Средняя цена:</b> ${Number(t.avgPrice).toFixed(d)} · <b>Начальный объём:</b> ${Number(t.totalVolume).toFixed(2)} · <b>Остаток:</b> ${Number(t.remainingVolume).toFixed(2)}<br><b>Риск в резерве:</b> ${money(reservedRiskForTrade(t))}</p>
  <p><b>Первоначальный стоп:</b> ${Number(t.initialStop).toFixed(d)}${t.initialStopLevel?` · уровень ${t.initialStopLevel}`:''} · <b>Текущий стоп:</b> ${Number(t.currentStop).toFixed(d)}<br><b>${riskStatusLabel(t)}:</b> ${riskText(t.currentRisk)}</p>
-	 <p><b>ОТ:</b> ${(t.ot||[]).join(', ')||'—'}<br><b>Подтверждения:</b> ${(t.confirmations||[]).join(', ')||'—'}<br><b>Комментарий к входу:</b> ${t.comment||'—'}</p>
+  ${Array.isArray(t.ot)&&t.ot.length?`<p><b>ОТ:</b> ${t.ot.join(', ')}</p>`:''}
+  <p><b>Подтверждения:</b> ${(t.confirmations||[]).join(', ')||'—'}<br><b>Комментарий к входу:</b> ${t.comment||'—'}</p>
 	 ${checklistDetailsHtml(t)}
 	 <div class="exit-ledger"><b>История стопов</b>${stops}</div>
  <div class="exit-ledger"><b>Фактические выходы</b>${exits}</div>
@@ -2953,7 +2941,6 @@ if($('#balanceOpAmount'))$('#balanceOpAmount').addEventListener('blur',()=>clean
 
 $('#addDemo').onclick=()=>{
  const t={id:uid(),app_version:APP_VERSION,status:'open',mode:'Real',timezone:MOSCOW_TIME_ZONE,createdAt:nowIso(),instrument:'SILVER',direction:'Long',tfSetup:'M15',tfEntry:'M5',strategy:'В.5',subtype:'',method:'И',methods:['И'],
- initialStop:56,currentStop:56,entries:[{level:'50',price:57,riskShare:100,volume:0.01,executed:true}],targets:[],availableTargets:[{group:'Цели Вульфа',label:'Т4'},{group:'Цели Вульфа',label:'Т6'},{group:'Цели И',label:'1.2'},{group:'Цели И',label:'1.6'},{group:'Цели И',label:'2.0'},{group:'Цели И',label:'2.4'},{group:'Цели И',label:'2.6'},{group:'Цели И',label:'3.6'},{group:'Цели И',label:'4.23'}],ot:['POC'],confirmations:['Объёмы','МакД'],
  comment:'Демонстрационная сделка',initialRisk:50,currentRisk:50,avgPrice:57,totalVolume:0.01,remainingVolume:0.01,exits:[],stops:[],violations:[]};
  state.trades.push(t);save();renderOpen();alert('Демо-сделка добавлена.')
 }
