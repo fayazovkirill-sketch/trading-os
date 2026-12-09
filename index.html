@@ -1933,7 +1933,7 @@ function renderBlockedAttempts(){
  const attempts=(state.blockedTradeAttempts||[]).slice().reverse();
  root.innerHTML=attempts.length?attempts.map(a=>`<div class="exit-row"><div><b>${a.instrument||'—'} · ${a.strategy||'—'}</b><br>${formatStatusDate(a.at)}<br><span class="mini-note">Причина: ${(a.reasons||[]).join(', ')} · Эмоции: ${(a.emotions||[]).join(', ')||'—'} · По системе: ${a.system||'—'}</span></div><b>Блокировка</b></div>`).join(''):'Заблокированных попыток пока нет.'
 }
-$('#doneSeg button').forEach(b=>b.onclick=()=>{form.doneView=b.dataset.done;$('#doneSeg button').forEach(x=>x.classList.toggle('active',x===b));renderDone()});
+$$('#doneSeg button').forEach(b=>b.onclick=()=>{form.doneView=b.dataset.done;$$('#doneSeg button').forEach(x=>x.classList.toggle('active',x===b));renderDone()});
 ['historyDateFilter','historyInstrumentFilter'].forEach(id=>{const el=$('#'+id);if(el)el.oninput=()=>renderDone()});
 
 function modal(title,html){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;$('#tradeModal').classList.add('show')}
