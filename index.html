@@ -833,12 +833,12 @@ function saveInstrumentDraft(instrument){
   subtype:$('#subtypeWrap').classList.contains('hidden')?'':$('#subtype').value,
   gridLevel:$('#gridLevel').value,
   methods:[...form.methods],
-  wolfEntryVariant:$('#strategy').value==='Вульф'?$('#subtype').value:'',wolfSweepZone:$('#wolfSweepZone')?.checked===true,wolfShlepOptions:['Объём','Лимитка','Серчи'].filter((label,i)=>[$('#wolfShlepVolume')?.checked,$('#wolfShlepLimit')?.checked,$('#wolfShlepSearch')?.checked][i]),
+  wolfEntryVariant:$('#strategy').value==='Вульф'?$('#subtype').value:($('#strategy').value==='БАБУЛЯ'&&form.methods.includes('Вульф')?$('#babulyaWolfVariant').value:''),wolfSweepZone:$('#wolfSweepZone')?.checked===true,wolfShlepOptions:['Объём','Лимитка','Серчи'].filter((label,i)=>[$('#wolfShlepVolume')?.checked,$('#wolfShlepLimit')?.checked,$('#wolfShlepSearch')?.checked][i]),
   tfSetup:$('#tfSetup').value,
   tfEntry:$('#tfEntry').value,
   entryCount:$('#entryCount').value,
   babulyaPoint:$('#babulyaPoint').value,
-  babulyaRangeMode:$('#babulyaRangeMode').value,
+  babulyaRangeMode:$('#babulyaRangeMode').value,babulyaWolfVariant:$('#babulyaWolfVariant').value,
   babulyaLevel:$('#babulyaLevel').value,
   babulyaLevelOther:$('#babulyaLevelOther').value,
   entryLevel1:$('#entryLevel1').value,
@@ -889,6 +889,7 @@ function loadInstrumentDraft(instrument){
  $('#strategy').value=rules[d.strategy]?d.strategy:'В.5';
  renderStrategy();
  if(d.babulyaRangeMode&&$('#babulyaRangeMode')){$('#babulyaRangeMode').value=d.babulyaRangeMode;form.babulyaRangeMode=d.babulyaRangeMode;renderStrategy()}
+ if($('#strategy').value==='БАБУЛЯ'&&d.babulyaWolfVariant){$('#babulyaWolfVariant').value=d.babulyaWolfVariant;form.wolfEntryVariant=d.babulyaWolfVariant;}
  if($('#strategy').value==='Вульф'){
   const variant=d.wolfEntryVariant||d.subtype||'К-3';if([...$('#subtype').options].some(o=>o.value===variant))$('#subtype').value=variant;
   form.wolfEntryVariant=variant;form.methods=[variant==='К-3'?'К-3':variant==='Импульс'?'И':'Шлёп'];renderStrategy();
@@ -1207,7 +1208,7 @@ function renderEntrySelectors(){
  setSelectOptions(e1,['50','23','-15','Ручной'],'50');
  setSelectOptions(e2,['23','50','-15','Ручной'],'23');
   setSelectOptions(e3,['-15','23','50','Ручной'],'-15');
- }else if(form.methods.includes('К-3')){
+ }else if(form.methods.includes('К-3')||(isBabulya()&&form.methods.includes('Вульф')&&$('#babulyaWolfVariant').value==='К-3')){
   l1.textContent='Уровень входа';l2.textContent='Уровень входа';
   setSelectOptions(e1,['23','38','Ручной'],'23');
   setSelectOptions(e2,['38','23','Ручной'],'38');
@@ -1601,7 +1602,7 @@ function commitTradeAfterPrecheck(precheck){
   wolfEntryVariant:$('#strategy').value==='Вульф'?$('#subtype').value:($('#strategy').value==='БАБУЛЯ'&&form.methods.includes('Вульф')?$('#babulyaWolfVariant').value:''),wolfSweepZone:($('#strategy').value==='Вульф'||($('#strategy').value==='БАБУЛЯ'&&form.methods.includes('Вульф')))&&$('#wolfSweepZone').checked,wolfShlepOptions:(($('#strategy').value==='Вульф'&&$('#subtype').value==='Шлёп')||($('#strategy').value==='БАБУЛЯ'&&form.methods.includes('Вульф')&&$('#babulyaWolfVariant').value==='Шлёп'))?['Объём','Лимитка','Серчи'].filter((label,i)=>[$('#wolfShlepVolume').checked,$('#wolfShlepLimit').checked,$('#wolfShlepSearch').checked][i]):[],
   initialStop:num($('#initialStop').value),initialStopLevel:$('#initialStopLevel').value||'Ручной',currentStop:num($('#initialStop').value),
   entries:[{level:$('#entryLevel1').value,execution:$('#entryLevel1').value,price:num($('#entryPrice1').value),riskShare:num($('#riskShare1').value),volume:num($('#volume1').value),maxAllowedVolume:r.max1,executed:true,executedAt:nowIso()}],
-  targets:[],babulyaRangeMode:isBabulyaRangeEntry()?babulyaRangeMode():'',availableTargets:availableTargetsForTrade({strategy:$('#strategy').value,method:form.method,methods:[...form.methods],babulyaRangeMode:isBabulyaRangeEntry()?babulyaRangeMode():'',subtype:$('#subtypeWrap').classList.contains('hidden')?'':$('#subtype').value,babulyaPoint:isBabulya()?$('#babulyaPoint').value:'',gridLevel:$('#strategy').value==='По сетке'?$('#gridLevel').value:''}),
+  targets:[],babulyaRangeMode:isBabulyaRangeEntry()?babulyaRangeMode():'',availableTargets:availableTargetsForTrade({strategy:$('#strategy').value,method:form.method,methods:[...form.methods],babulyaRangeMode:isBabulyaRangeEntry()?babulyaRangeMode():'',subtype:$('#subtypeWrap').classList.contains('hidden')?'':$('#subtype').value,babulyaPoint:isBabulya()?$('#babulyaPoint').value:'',wolfEntryVariant:($('#strategy').value==='БАБУЛЯ'&&form.methods.includes('Вульф'))?$('#babulyaWolfVariant').value:'',gridLevel:$('#strategy').value==='По сетке'?$('#gridLevel').value:''}),
   entryChecklist:{version:ENTRY_CHECKLIST_VERSION,reviewed:true,reviewedAt:nowIso(),answers:readEntryChecklist()},
   entryPrecheck:{version:1,system:precheck.system,emotions:[...precheck.emotions],reviewedAt:nowIso()},
   comment:$('#entryComment').value,
@@ -1609,7 +1610,6 @@ function commitTradeAfterPrecheck(precheck){
   violations:[],isReentry:$('#isReentry').value,previousTradeId:$('#prevTradeId').value,
   babulyaPoint:isBabulya()?$('#babulyaPoint').value:'',
   babulyaLevel:isBabulya()?babulyaLevelValue():'',
-  wolfEntryVariant:$('#strategy').value==='Вульф'?$('#subtype').value:'',wolfSweepZone:$('#strategy').value==='Вульф'&&$('#wolfSweepZone').checked,wolfShlepOptions:$('#strategy').value==='Вульф'&&$('#subtype').value==='Шлёп'?['Объём','Лимитка','Серчи'].filter((label,i)=>[$('#wolfShlepVolume').checked,$('#wolfShlepLimit').checked,$('#wolfShlepSearch').checked][i]):[],
   impulseReached23:'',impulseReachedMinus15:'',impulseReachedComment:''
  };
  const count=Number($('#entryCount').value||1);
@@ -2788,7 +2788,7 @@ function showDetails(id){
  $('#mDeleteTrade').onclick=()=>deleteTrade(t.id)
 }
 
-const APP_VERSION='75';
+const APP_VERSION='76';
 const STORAGE_KEY='tradingOS_v3';
 function fileStamp(){
  const d=new Date();
