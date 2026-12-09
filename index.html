@@ -866,8 +866,8 @@ function loadInstrumentDraft(instrument){
  const d=(state.instrumentDrafts||{})[instrument];
  if(!d){
   form.direction='Long';
-  form.methods=['СЕРЧ'];
-  $('#strategy').value='В.5';
+  form.methods=['К-3'];form.wolfEntryVariant='К-3';form.wolfSweepZone=false;form.wolfShlepOptions=[];
+  $('#strategy').value='Вульф';
   renderStrategy();
   $('#tfSetup').value='M15';$('#tfEntry').value='M5';
   $('#entryPrice1').value='';$('#entryPrice2').value='';$('#entryPrice3').value='';$('#initialStop').value='';$('#initialStopLevel').value='Ручной';
@@ -888,13 +888,16 @@ function loadInstrumentDraft(instrument){
  $('#strategy').value=rules[d.strategy]?d.strategy:'В.5';
  renderStrategy();
  if(d.babulyaRangeMode&&$('#babulyaRangeMode')){$('#babulyaRangeMode').value=d.babulyaRangeMode;form.babulyaRangeMode=d.babulyaRangeMode;renderStrategy()}
- if(d.subtype&&[...$('#subtype').options].some(o=>o.value===d.subtype)){
+ if($('#strategy').value==='Вульф'){
+  const variant=d.wolfEntryVariant||d.subtype||'К-3';if([...$('#subtype').options].some(o=>o.value===variant))$('#subtype').value=variant;
+  form.wolfEntryVariant=variant;form.methods=[variant==='К-3'?'К-3':variant==='Импульс'?'И':'Шлёп'];renderStrategy();
+ }else if(d.subtype&&[...$('#subtype').options].some(o=>o.value===d.subtype)){
   $('#subtype').value=d.subtype;
   renderStrategy();
  }
  if(d.gridLevel&&['1.6','2.6','3.6'].includes(d.gridLevel))$('#gridLevel').value=d.gridLevel;
- form.methods=(Array.isArray(d.methods)?d.methods:form.methods).filter(x=>(rules[$('#strategy').value].methods||[]).includes(x)||($('#strategy').value==='Слабый'&&$('#subtype').value==='от Т5'&&x==='К-3'));
- if(!form.methods.length)form.methods=[rules[$('#strategy').value].methods[0]];
+ if($('#strategy').value!=='Вульф')form.methods=(Array.isArray(d.methods)?d.methods:form.methods).filter(x=>(rules[$('#strategy').value].methods||[]).includes(x)||($('#strategy').value==='Слабый'&&$('#subtype').value==='от Т5'&&x==='К-3'));
+ if($('#strategy').value!=='Вульф'&&!form.methods.length)form.methods=[rules[$('#strategy').value].methods[0]];
  renderStrategy();
  $('#tfSetup').value=d.tfSetup||'M15';$('#tfEntry').value=d.tfEntry||'M5';
  const savedEntryCount=String(d.entryCount||'1');
@@ -1292,7 +1295,7 @@ function renderStrategy(){
 
  const entryCount=$('#entryCount');
  const rangeGrid=isRangeGridEntry();
- const twoAllowed=isImpulseEntry()||isQuickDoubleEntry()||isBabulya()||isBabulyaRangeEntry();
+ const twoAllowed=isImpulseEntry()||isQuickDoubleEntry()||isBabulya()||isBabulyaRangeEntry()||(s==='Вульф'&&sel.value==='Шлёп');
  entryCount.querySelector('option[value="3"]').hidden=!rangeGrid;
  entryCount.querySelector('option[value="3"]').disabled=!rangeGrid;
  entryCount.disabled=rangeGrid||(!twoAllowed&&!rangeGrid);
