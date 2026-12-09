@@ -1187,8 +1187,8 @@ function renderEntrySelectors(){
    setSelectOptions(select,available,preferred);
    used.add(select.value);
   });
- }else if(isBabulya()&&(form.methods.includes('Вульф')||form.methods.includes('В')||form.methods.includes('В+И'))){
-  const wolf=['СЕРЧ','Лимитка'];
+ }else if(isBabulya()&&(form.methods.includes('В')||form.methods.includes('В+И')||(form.methods.includes('Вульф')&&$('#babulyaWolfVariant').value==='Шлёп'))){
+  const wolf=form.methods.includes('Вульф')?['Объём','Лимитка','Серчи']:['СЕРЧ','Лимитка'];
   if(form.methods.includes('В+И')){
    l1.textContent='Исполнение';l2.textContent='Уровень входа · И';l3.textContent='Уровень / способ';
    setSelectOptions(e1,wolf,wolf.includes(e1.value)?e1.value:'СЕРЧ');
@@ -2790,7 +2790,7 @@ function showDetails(id){
  $('#mDeleteTrade').onclick=()=>deleteTrade(t.id)
 }
 
-const APP_VERSION='77';
+const APP_VERSION='78';
 const STORAGE_KEY='tradingOS_v3';
 function fileStamp(){
  const d=new Date();
