@@ -1595,8 +1595,8 @@ function initialStopDirectionMessage(avg,stop,prices=currentEntryPrices()){
 function validBacktestDateTime(){
  if(form.mode!=='Backtest')return true;
  const date=$('#tradeDate').value.trim(),time=$('#tradeTime').value.trim();
- const dateOk=/^\\d{2}\\.\\d{2}\\.(\\d{2}|\\d{4})$/.test(date)&&!!parseBacktestDateKey(date);
- const timeOk=/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time);
+ const dateOk=/^\d{2}\.\d{2}\.(\d{2}|\d{4})$/.test(date)&&!!parseBacktestDateKey(date);
+ const timeOk=/^([01]\d|2[0-3]):[0-5]\d$/.test(time);
  if(!dateOk||!timeOk){
   alert('Для бэктеста укажи корректную дату ДД.ММ.ГГ или ДД.ММ.ГГГГ и время ЧЧ:ММ.');
   return false
@@ -1604,11 +1604,11 @@ function validBacktestDateTime(){
  return true
 }
 function maskBacktestDate(value){
- const digits=String(value||'').replace(/\\D/g,'').slice(0,8);
+ const digits=String(value||'').replace(/\D/g,'').slice(0,8);
  if(digits.length<=2)return digits;
- if(digits.length<=4)return `${digits.slice(0,2)}.${digits.slice(2)}`;
- if(digits.length<=6)return `${digits.slice(0,2)}.${digits.slice(2,4)}.${digits.slice(4)}`;
- return `${digits.slice(0,2)}.${digits.slice(2,4)}.${digits.slice(4,8)}`
+ if(digits.length<=4)return digits.slice(0,2)+'.'+digits.slice(2);
+ if(digits.length<=6)return digits.slice(0,2)+'.'+digits.slice(2,4)+'.'+digits.slice(4);
+ return digits.slice(0,2)+'.'+digits.slice(2,4)+'.'+digits.slice(4,8)
 }
 function maskBacktestTime(value){
  const digits=String(value||'').replace(/\D/g,'').slice(0,4);
