@@ -427,6 +427,7 @@ input,select,textarea,button{min-height:44px}
     <div class="seg" id="doneSeg"><button class="active" data-done="pending">Нужно завершить</button><button data-done="history">История</button></div>
   </div>
   <div id="pendingList"></div>
+  <div class="card hidden" id="historyFilters"><div class="row"><div class="field"><label>Дата</label><input id="historyDateFilter" placeholder="ДД.ММ.ГГ"></div><div class="field"><label>Инструмент</label><input id="historyInstrumentFilter" placeholder="SILVER, GOLD..."></div></div></div>
   <div id="historyList" class="hidden"></div>
   <div class="card" id="blockedAttemptsCard"><h3>История заблокированных попыток</h3><div id="blockedAttemptsList" class="mini-note">Заблокированных попыток пока нет.</div></div>
 </section>
@@ -1797,6 +1798,23 @@ function riskStatusLabel(t){
  if(v<0)return 'Зафиксировано стопом';
  return 'Текущий риск';
 }
+function showOpenTargetProgress(id){
+ const t=getTrade(id);if(!t||t.status!=='open')return;
+ const targets=t.availableTargets&&t.availableTargets.length?t.availableTargets:availableTargetsForTrade(t);
+ const reached=new Set();
+ Object.entries(t.targetProgressBeforeClose||{}).forEach(([group,labels])=>(labels||[]).forEach(label=>reached.add(group+'||'+label)));
+ const checks=targets.map((x,i)=>`<label class="checkline"><input type="checkbox" data-before-target="${i}" ${reached.has(x.group+'||'+x.label)?'checked':''}> ${x.group}: ${x.label}</label>`).join('')||'<div class="mini-note">Для этой сделки цели не заданы.</div>';
+ modal('Цели до закрытия',`<div class="field"><label>Какие цели цена уже достигла, пока сделка была открыта?</label>${checks}<div class="mini-note">Эти отметки не меняют фактическую прибыль и не заменяют запись выхода.</div></div><button class="primary" id="saveBeforeTargets">Сохранить отметки</button>`);
+ const boxes=$('[data-before-target]');
+ boxes.forEach(cb=>cb.onchange=()=>{
+  const current=targets[Number(cb.dataset.beforeTarget)],same=targets.map((x,i)=>({x,i})).filter(z=>z.x.group===current.group),pos=same.findIndex(z=>z.i===Number(cb.dataset.beforeTarget));
+  same.forEach((z,j)=>{const box=boxes.find(b=>Number(b.dataset.beforeTarget)===z.i);if(box){if(cb.checked&&j<=pos)box.checked=true;if(!cb.checked&&j>=pos)box.checked=false}})
+ });
+ $('#saveBeforeTargets').onclick=()=>{
+  const grouped={};boxes.filter(b=>b.checked).forEach(b=>{const x=targets[Number(b.dataset.beforeTarget)];(grouped[x.group]||(grouped[x.group]=[])).push(x.label)});
+  t.targetProgressBeforeClose=grouped;touchTrade(t);save();$('#tradeModal').classList.remove('show');renderOpen()
+ }
+}
 function tradeCard(t,kind='open'){
  const c=document.createElement('div');c.className='card trade';
  c.innerHTML=`<div class="trade-head"><div><div class="trade-title">${t.instrument} · ${t.direction}</div><div class="mini-note">${t.strategy}${t.subtype?' / '+t.subtype:''}${gridStrategyLabel(t)} · ${t.method} · ${t.id}</div></div><span class="badge">${t.mode}</span></div>
@@ -1815,14 +1833,16 @@ function tradeCard(t,kind='open'){
  <div class="metric"><span>Прибыль</span><b>${money(realizedPnl(t))}</b></div>
  <div class="metric"><span>Фиксация</span><b>${reachedTargets(t)}</b></div>
  <div class="metric"><span>Цена достигла</span><b>${priceReachedLabel(t)}</b></div>
+ <div class="metric"><span>Цели до закрытия</span><b>${targetProgressText(t.targetProgressBeforeClose)}</b></div>
  <div class="metric"><span>R итог</span><b>${t.rResult==null?'—':t.rResult.toFixed(2)+'R'}</b></div>
  </div>`;
  const a=document.createElement('div');a.className='actions';
  if(kind==='open'){
   const b1=document.createElement('button');b1.className='secondary';b1.textContent='Перенести стоп';b1.onclick=()=>showStop(t.id);
   const b2=document.createElement('button');b2.className='secondary';b2.textContent='Записать выход';b2.onclick=()=>showClose(t.id);
-  const b3=document.createElement('button');b3.className='secondary wide';b3.textContent='Журнал сделки';b3.onclick=()=>showDetails(t.id);
-  a.append(b1,b2,b3);
+  const b3=document.createElement('button');b3.className='secondary';b3.textContent='Отметить цели';b3.onclick=()=>showOpenTargetProgress(t.id);
+  const b4=document.createElement('button');b4.className='secondary wide';b4.textContent='Журнал сделки';b4.onclick=()=>showDetails(t.id);
+  a.append(b1,b2,b3,b4);
  }else if(kind==='pending'){
   const b=document.createElement('button');b.className='primary wide';b.textContent='Отметить максимальную цель';b.onclick=()=>showFinalize(t.id);a.append(b)
  }else{
@@ -1835,10 +1855,12 @@ function renderOpen(){
  const list=$('#openList'),ts=openTrades();$('#openCountLabel').textContent=ts.length+' сделок';list.replaceChildren(...(ts.length?ts.map(t=>tradeCard(t)):[Object.assign(document.createElement('div'),{className:'card empty',textContent:'Открытых сделок нет.'})]))
 }
 function renderDone(){
- const pending=state.trades.filter(t=>t.status==='pending'),hist=state.trades.filter(t=>t.status==='done'||t.status==='not_triggered').slice().reverse();
+ const pending=state.trades.filter(t=>t.status==='pending'),allHistory=state.trades.filter(t=>t.status==='done'||t.status==='not_triggered').slice().reverse();
+ const dateFilter=($('#historyDateFilter')?.value||'').trim().toLowerCase(),instrumentFilter=($('#historyInstrumentFilter')?.value||'').trim().toLowerCase();
+ const hist=allHistory.filter(t=>(!dateFilter||formatTradeDate(t).toLowerCase().includes(dateFilter))&&(!instrumentFilter||String(t.instrument||'').toLowerCase().includes(instrumentFilter)));
  $('#pendingList').replaceChildren(...(pending.length?pending.map(t=>tradeCard(t,'pending')):[Object.assign(document.createElement('div'),{className:'card empty',textContent:'Нет сделок, ожидающих завершения.'})]));
- $('#historyList').replaceChildren(...(hist.length?hist.map(t=>tradeCard(t,'history')):[Object.assign(document.createElement('div'),{className:'card empty',textContent:'История пока пустая.'})]));
- $('#pendingList').classList.toggle('hidden',form.doneView!=='pending');$('#historyList').classList.toggle('hidden',form.doneView!=='history');
+ $('#historyList').replaceChildren(...(hist.length?hist.map(t=>tradeCard(t,'history')):[Object.assign(document.createElement('div'),{className:'card empty',textContent:allHistory.length?'По заданным фильтрам ничего не найдено.':'История пока пустая.'})]));
+ $('#pendingList').classList.toggle('hidden',form.doneView!=='pending');$('#historyFilters').classList.toggle('hidden',form.doneView!=='history');$('#historyList').classList.toggle('hidden',form.doneView!=='history');
  renderBlockedAttempts()
 }
 function renderBlockedAttempts(){
@@ -1862,7 +1884,8 @@ function renderEntryPsychStats(){
  const systemRows=['Да','Нет'].map(value=>{const rows=trades.filter(t=>t.entryPrecheck.system===value);return `<div class="exit-row"><div><b>${value==='Да'?'По системе':'Не по системе'}</b><br><span class="mini-note">${rows.length} закрытых сделок</span></div><b>${money(rows.reduce((sum,t)=>sum+Number(t.pnl??realizedPnl(t)),0))}</b></div>`}).join('');
  root.innerHTML=`<div class="card"><h3>Эмоции</h3>${emotionRows||'<div class="mini-note">Пока нет закрытых сделок с сохранённой проверкой.</div>'}</div><div class="card"><h3>Сочетания эмоций</h3>${comboRows||'<div class="mini-note">Данных пока нет.</div>'}</div><div class="card"><h3>По системе / не по системе</h3>${systemRows}<div class="mini-note">Несистемные сделки блокируются новой проверкой; показатель «Нет» останется для старых записей и импортированных данных.</div></div><div class="card"><h3>Блокировки</h3><div class="exit-row"><span>Всего заблокированных попыток</span><b>${blocked.length}</b></div>${Object.entries(blocked.reduce((acc,a)=>{(a.reasons||[]).forEach(reason=>acc[reason]=(acc[reason]||0)+1);return acc},{})).map(([reason,count])=>`<div class="exit-row"><span>${reason}</span><b>${count}</b></div>`).join('')||'<div class="mini-note">Блокировок пока нет.</div>'}</div>`
 }
-$$('#doneSeg button').forEach(b=>b.onclick=()=>{form.doneView=b.dataset.done;$$('#doneSeg button').forEach(x=>x.classList.toggle('active',x===b));renderDone()});
+$('#doneSeg button').forEach(b=>b.onclick=()=>{form.doneView=b.dataset.done;$('#doneSeg button').forEach(x=>x.classList.toggle('active',x===b));renderDone()});
+['historyDateFilter','historyInstrumentFilter'].forEach(id=>{const el=$('#'+id);if(el)el.oninput=()=>renderDone()});
 
 function modal(title,html){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;$('#tradeModal').classList.add('show')}
 $('[data-close]').onclick=()=>$('#tradeModal').classList.remove('show');
@@ -2178,6 +2201,7 @@ function showClose(id){
   }
  }
 }
+function targetProgressText(obj){const rows=Object.entries(obj||{}).filter(([,v])=>Array.isArray(v)&&v.length).map(([group,labels])=>group+': '+labels.join(', '));return rows.join(' · ')||'—'}
 function priceReachedLabel(t){
  const grouped=t.priceReachedByGroup&&typeof t.priceReachedByGroup==='object'?t.priceReachedByGroup:{};
  const parts=Object.values(grouped).filter(v=>Array.isArray(v)&&v.length).map(v=>v.join(', '));
@@ -2225,7 +2249,8 @@ function showFinalize(id){
   const key=`${x.group}||${x.label}`;
   return `<label class="checkline"><input type="checkbox" data-reached-target="${i}" ${selectedKeys.has(key)?'checked':''}> ${x.group}: ${x.label}</label>`
  }).join('') || '<div class="mini-note">Нет целей для этой стратегии.</div>';
- modal('Завершить статистику',`<div class="field"><label>Цена достигла</label>${reachedChecks}<div class="mini-note">При выборе старшей цели предыдущие цели этой же группы отмечаются автоматически.</div></div>
+ const beforeCloseText=targetProgressText(t.targetProgressBeforeClose);
+ modal('Завершить статистику',`<div class="field"><label>Достигнуто до закрытия</label><div class="mini-note">${beforeCloseText}</div></div><div class="field"><label>Достигнуто после закрытия</label>${reachedChecks}<div class="mini-note">При выборе старшей цели предыдущие цели этой же группы отмечаются автоматически. Эти отметки не меняют фактический PnL.</div></div>
  ${t.strategy==='БАБУЛЯ'?`<div class="field"><label>Сетап · пропорции точек</label><select id="mSetupQuality"><option value="">Не отмечать</option><option value="чисто">чисто</option><option value="B вне нормы">B вне нормы</option><option value="C вне нормы">C вне нормы</option><option value="D вне нормы">D вне нормы</option></select><div class="mini-note">Оценка на глаз: попал ли сетап в свои проценты.</div></div>`:''}
  ${t.strategy==='Слабый'&&t.subtype==='от Т4'?'<div class="field"><label>Цена дошла до Т5?</label><select id="mReachedT5"><option>Да</option><option>Нет</option></select></div><div class="field"><label>Комментарий почему</label><textarea id="mT5Comment"></textarea></div>':''}
  <details class="details"><summary>Оценка исполнения · необязательно</summary><div class="inside">
@@ -2257,6 +2282,7 @@ function showFinalize(id){
   const maxTargets={};
   Object.entries(grouped).forEach(([group,labels])=>{maxTargets[group]=labels[labels.length-1]});
   t.priceReachedByGroup=grouped;
+  t.targetProgressAfterClose=grouped;
   t.priceReachedTargets=Object.values(grouped).flat();
   t.maxTargets=maxTargets;
   t.maxTarget=Object.values(maxTargets).join(' / ')||'—';
@@ -2706,7 +2732,7 @@ function showDetails(id){
 	 ${checklistDetailsHtml(t)}
 	 <div class="exit-ledger"><b>История стопов</b>${stops}</div>
  <div class="exit-ledger"><b>Фактические выходы</b>${exits}</div>
- <p><b>Прибыль:</b> ${money(realizedPnl(t))}<br><b>Фиксация:</b> ${reachedTargets(t)}<br><b>Цена достигла:</b> ${priceReachedLabel(t)}<br><b>Итог:</b> ${Number(t.rResult||0).toFixed(2)}R · <b>Максимальные цели:</b> ${maxTargetsText(t)}</p>
+ <p><b>Прибыль:</b> ${money(realizedPnl(t))}<br><b>Фиксация:</b> ${reachedTargets(t)}<br><b>Цели до закрытия:</b> ${targetProgressText(t.targetProgressBeforeClose)}<br><b>Цели после закрытия:</b> ${targetProgressText(t.targetProgressAfterClose||t.priceReachedByGroup)}<br><b>Итог:</b> ${Number(t.rResult||0).toFixed(2)}R · <b>Максимальные цели:</b> ${maxTargetsText(t)}</p>
   ${rangeEntryReviewText(t)}
  ${t.strategy==='БАБУЛЯ'?`<p><b>Точка схемы:</b> ${t.babulyaPoint||'—'}${t.babulyaLevel?' · '+t.babulyaLevel:''} · <b>Сетап:</b> ${t.setupQuality||'—'}</p>`:''}
  ${t.strategy==='Слабый'&&t.subtype==='от Т4'?`<p><b>Цена дошла до Т5:</b> ${t.reachedT5||'—'}${t.t5Comment?`<br><b>Комментарий Т5:</b> ${t.t5Comment}`:''}</p>`:''}
@@ -2726,7 +2752,7 @@ function showDetails(id){
  $('#mDeleteTrade').onclick=()=>deleteTrade(t.id)
 }
 
-const APP_VERSION='72';
+const APP_VERSION='73';
 const STORAGE_KEY='tradingOS_v3';
 function fileStamp(){
  const d=new Date();
