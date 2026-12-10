@@ -524,7 +524,7 @@ input,select,textarea,button{min-height:44px}
     <div class="seg" id="doneSeg"><button class="active" data-done="pending">Нужно завершить</button><button data-done="history">История</button></div>
   </div>
   <div id="pendingList"></div>
-  <div class="card hidden" id="historyFilters"><div class="row"><div class="field"><label>Дата</label><input id="historyDateFilter" placeholder="ДД.ММ.ГГ"></div><div class="field"><label>Инструмент</label><input id="historyInstrumentFilter" placeholder="SILVER, GOLD..."></div></div></div>
+  <div class="card hidden" id="historyFilters"><div class="row"><div class="field"><label>Дата</label><input id="historyDateFilter" placeholder="ДД.ММ.ГГ"></div><div class="field"><label>Инструмент</label><select id="historyInstrumentFilter"><option value="">Все инструменты</option></select></div></div></div>
   <div id="historyList" class="hidden"></div>
   <div class="card" id="blockedAttemptsCard"><h3>История заблокированных попыток</h3><div id="blockedAttemptsList" class="mini-note">Заблокированных попыток пока нет.</div></div>
 </section>
@@ -1980,8 +1980,15 @@ function renderOpen(){
 }
 function renderDone(){
  const pending=state.trades.filter(t=>t.status==='pending'),allHistory=state.trades.filter(t=>t.status==='done'||t.status==='not_triggered').slice().reverse();
- const dateFilter=($('#historyDateFilter')?.value||'').trim().toLowerCase(),instrumentFilter=($('#historyInstrumentFilter')?.value||'').trim().toLowerCase();
- const hist=allHistory.filter(t=>(!dateFilter||formatTradeDate(t).toLowerCase().includes(dateFilter))&&(!instrumentFilter||String(t.instrument||'').toLowerCase().includes(instrumentFilter)));
+ const instrumentSelect=$('#historyInstrumentFilter');
+ const selectedInstrument=instrumentSelect?.value||'';
+ const historyInstruments=[...new Set(allHistory.map(t=>String(t.instrument||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+ if(instrumentSelect){
+  instrumentSelect.replaceChildren(new Option('Все инструменты',''),...historyInstruments.map(instrument=>new Option(instrument,instrument)));
+  instrumentSelect.value=historyInstruments.includes(selectedInstrument)?selectedInstrument:'';
+ }
+ const dateFilter=($('#historyDateFilter')?.value||'').trim().toLowerCase(),instrumentFilter=instrumentSelect?.value||'';
+ const hist=allHistory.filter(t=>(!dateFilter||formatTradeDate(t).toLowerCase().includes(dateFilter))&&(!instrumentFilter||String(t.instrument||'').trim()===instrumentFilter));
  $('#pendingList').replaceChildren(...(pending.length?pending.map(t=>tradeCard(t,'pending')):[Object.assign(document.createElement('div'),{className:'card empty',textContent:'Нет сделок, ожидающих завершения.'})]));
  $('#historyList').replaceChildren(...(hist.length?hist.map(t=>tradeCard(t,'history')):[Object.assign(document.createElement('div'),{className:'card empty',textContent:allHistory.length?'По заданным фильтрам ничего не найдено.':'История пока пустая.'})]));
  $('#pendingList').classList.toggle('hidden',form.doneView!=='pending');$('#historyFilters').classList.toggle('hidden',form.doneView!=='history');$('#historyList').classList.toggle('hidden',form.doneView!=='history');
@@ -1993,7 +2000,7 @@ function renderBlockedAttempts(){
  root.innerHTML=attempts.length?attempts.map(a=>`<div class="exit-row"><div><b>${a.instrument||'—'} · ${a.strategy||'—'}</b><br>${formatStatusDate(a.at)}<br><span class="mini-note">Причина: ${(a.reasons||[]).join(', ')} · Эмоции: ${(a.emotions||[]).join(', ')||'—'} · По системе: ${a.system||'—'}</span></div><b>Блокировка</b></div>`).join(''):'Заблокированных попыток пока нет.'
 }
 $$('#doneSeg button').forEach(b=>b.onclick=()=>{form.doneView=b.dataset.done;$$('#doneSeg button').forEach(x=>x.classList.toggle('active',x===b));renderDone()});
-['historyDateFilter','historyInstrumentFilter'].forEach(id=>{const el=$('#'+id);if(el)el.oninput=()=>renderDone()});
+$('#historyDateFilter').oninput=()=>renderDone();$('#historyInstrumentFilter').onchange=()=>renderDone();
 
 function modal(title,html){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;$('#tradeModal').classList.add('show')}
 $('[data-close]').onclick=()=>$('#tradeModal').classList.remove('show');
