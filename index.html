@@ -377,7 +377,7 @@ input,select,textarea,button{min-height:44px}
   <div class="card">
     <div class="row">
       <div class="field"><label>Инструмент</label>
-        <select id="instrument"><option>GOLD</option><option selected>SILVER</option><option>BR</option><option>WTI</option><option>EURUSD</option><option>USDCAD</option><option>GBPUSD</option><option>US500</option><option>USDCHF</option><option>USDJPY</option></select>
+        <select id="instrument"><option>GOLD</option><option selected>SILVER</option><option>BR</option><option>WTI</option><option>EURUSD</option><option>GBPUSD</option><option>US500</option></select>
       </div>
       <div class="field"><label>Направление</label>
         <div class="direction"><button class="long active" data-dir="Long">Long</button><button class="short" data-dir="Short">Short</button></div>
@@ -3184,7 +3184,7 @@ function renderSettings(){
  $('#instrumentSpecs').innerHTML=
  `<div class="alert good" style="margin-bottom:8px">Real: база дня ${money(dayRiskBase(settingsDayKey,'Real'))} · лимит ${money(dayLimit(settingsDayKey,'Real'))} · занято ${money(occupiedRiskForDay(settingsDayKey,'Real')+realizedLossForDay(settingsDayKey,'Real'))}</div>`+
  `<div class="alert good" style="margin-bottom:8px">Backtest: баланс ${money(backtest.balance)} · риск сделки ${money(backtest.balance*backtest.riskPct/100)}</div>`+
- Object.entries(specs).map(([k,v])=>`<div class="metric" style="margin-bottom:6px"><span>${k}</span><b>${v.digits} знаков · шаг ${v.step} · контракт ${v.contract}</b></div>`).join('')
+ Object.entries(specs).filter(([k])=>!['USDCAD','USDCHF','USDJPY'].includes(k)).map(([k,v])=>`<div class="metric" style="margin-bottom:6px"><span>${k}</span><b>${v.digits} знаков · шаг ${v.step} · контракт ${v.contract}</b></div>`).join('')
 }
 ['setRealBalance','setBacktestBalance'].forEach(id=>$('#'+id).addEventListener('blur',()=>cleanMoneyField($('#'+id))));
 function saveAccountSettings(mode){
